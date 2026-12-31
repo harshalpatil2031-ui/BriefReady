@@ -8,7 +8,7 @@ import { buttonVariants } from "./ui/button";
 import { cn } from "@/lib/utils";
 
 interface SiteHeaderProps {
-  activePath?: "/" | "/new" | "/review";
+  activePath?: "/" | "/new" | "/review" | "/summary";
 }
 
 export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
@@ -51,6 +51,17 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
             )}
           >
             Builder review
+          </Link>
+          <Link
+            href="/summary"
+            className={cn(
+              "transition-colors hover:text-foreground",
+              activePath === "/summary"
+                ? "font-medium text-accent"
+                : "text-muted-foreground"
+            )}
+          >
+            Summary &amp; versions
           </Link>
         </nav>
 

@@ -206,4 +206,31 @@ export const ClientApprovalPayloadSchema = z.object({
 });
 export type ClientApprovalPayload = z.infer<typeof ClientApprovalPayloadSchema>;
 
+/**
+ * Shared contract for Issue 10 (Summary & Version Comparison) -> Issue 11 (Changes & Exports).
+ */
+export const ScopeVersionItemSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  quote: z.string().optional(),
+  owner: z.string().optional(),
+});
+export type ScopeVersionItem = z.infer<typeof ScopeVersionItemSchema>;
+
+export const ScopeVersionSnapshotSchema = z.object({
+  version: z.number().int().min(1),
+  status: z.enum(["approved", "pending_change"]),
+  createdAt: z.string(),
+  approvedBy: z.string().optional(),
+  changeSummary: z.string().optional(),
+  effortNote: z.string().optional(),
+  confirmedScope: z.array(ScopeVersionItemSchema),
+  notIncluded: z.array(z.string()),
+  openDecisions: z.array(z.string()),
+  whoProvidesWhat: z.array(ScopeVersionItemSchema),
+  whatDoneLooksLike: z.array(z.string()),
+});
+export type ScopeVersionSnapshot = z.infer<typeof ScopeVersionSnapshotSchema>;
+
+
 
