@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -28,7 +29,8 @@ import {
   detectVagueWordsInText,
   extractLinesPreview,
 } from "@/lib/sample-bakery";
-import { Button } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
+import { saveActiveBrief } from "@/lib/demo-store";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Textarea } from "./ui/textarea";
 import { Badge } from "./ui/badge";
@@ -123,15 +125,17 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
           parsed.data.rawText.includes("bakery");
 
         if (isBakerySample) {
-          setResult({
+          const preview: CreateBriefResponse = {
             ...SAMPLE_BAKERY_PREVIEW,
             projectTitle: customTitle,
             mode: "demo",
             createdAt: new Date().toISOString(),
-          });
+          };
+          saveActiveBrief(preview);
+          setResult(preview);
         } else {
           const detected = detectVagueWordsInText(parsed.data.rawText);
-          setResult({
+          const preview: CreateBriefResponse = {
             ...SAMPLE_BAKERY_PREVIEW,
             briefId: `demo-${Date.now()}`,
             projectTitle: customTitle,
@@ -174,7 +178,9 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
                 status: "silent_assumption",
               },
             ],
-          });
+          };
+          saveActiveBrief(preview);
+          setResult(preview);
         }
         return;
       }
@@ -204,6 +210,7 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
         return;
       }
 
+      saveActiveBrief(validated.data);
       setResult(validated.data);
     } catch {
       setRequestError(
@@ -560,7 +567,7 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
           className="space-y-5 animate-rise"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent-soft/60 px-4 py-3">
-            <div className="flex items-center gap-2.5 text-sm">
+            <div className="flex flex-wrap items-center gap-2.5 text-sm">
               <CheckCircle2
                 className="h-4 w-4 shrink-0 text-accent"
                 aria-hidden="true"
@@ -568,10 +575,17 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
               <span className="font-semibold text-foreground">
                 {result.projectTitle}
               </span>
+              <Badge variant={result.mode === "demo" ? "warning" : "accent"}>
+                {result.mode === "demo" ? "Demo mode · Fictional sample" : "Live analysis"}
+              </Badge>
             </div>
-            <Badge variant={result.mode === "demo" ? "warning" : "accent"}>
-              {result.mode === "demo" ? "Demo mode · Fictional sample" : "Live analysis"}
-            </Badge>
+            <Link
+              href="/review"
+              className={cn(buttonVariants({ variant: "default", size: "sm" }))}
+            >
+              Open builder review
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
           {/* Evidence preview */}

@@ -8,7 +8,7 @@ import { buttonVariants } from "./ui/button";
 import { cn } from "@/lib/utils";
 
 interface SiteHeaderProps {
-  activePath?: "/" | "/new";
+  activePath?: "/" | "/new" | "/review";
 }
 
 export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
@@ -42,15 +42,20 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
             How it works
           </Link>
           <Link
-            href="/#evidence"
-            className="text-muted-foreground transition-colors hover:text-foreground"
+            href="/review"
+            className={cn(
+              "transition-colors hover:text-foreground",
+              activePath === "/review"
+                ? "font-medium text-accent"
+                : "text-muted-foreground"
+            )}
           >
-            Evidence labels
+            Builder review
           </Link>
         </nav>
 
         <div className="hidden md:flex items-center gap-2.5">
-          {activePath !== "/new" ? (
+          {activePath === "/" ? (
             <>
               <Link
                 href="/new?demo=bakery"
@@ -65,12 +70,19 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
                 Start a brief
               </Link>
             </>
-          ) : (
+          ) : activePath === "/new" ? (
             <Link
-              href="/"
+              href="/review"
               className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
             >
-              Back to home
+              Open review demo
+            </Link>
+          ) : (
+            <Link
+              href="/new"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            >
+              New brief
             </Link>
           )}
         </div>

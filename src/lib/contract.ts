@@ -149,3 +149,27 @@ export const CreateBriefResponseSchema = z.object({
   questions: z.array(ReviewQuestionSchema).max(7),
 });
 export type CreateBriefResponse = z.infer<typeof CreateBriefResponseSchema>;
+
+/**
+ * Shared contract for Issue 4 (Builder Review) -> Issue 7/8 (Share & Persistence).
+ */
+export const SharedAssumptionSchema = z.object({
+  id: z.string(),
+  topic: z.string(),
+  detail: z.string(),
+  acknowledged: z.boolean().default(true),
+});
+export type SharedAssumption = z.infer<typeof SharedAssumptionSchema>;
+
+export const BuilderReviewPayloadSchema = z.object({
+  briefId: z.string(),
+  projectTitle: z.string(),
+  mode: z.enum(["live", "demo"]),
+  selectedPlanId: z.string().optional(),
+  questions: z.array(ReviewQuestionSchema).max(7),
+  sharedAssumptions: z.array(SharedAssumptionSchema),
+  excludedInV1: z.array(z.string()),
+  reviewedAt: z.string(),
+});
+export type BuilderReviewPayload = z.infer<typeof BuilderReviewPayloadSchema>;
+
