@@ -1,7 +1,10 @@
 import {
   BuilderReviewPayloadSchema,
+  ClientApprovalPayloadSchema,
   CreateBriefResponseSchema,
+  EFFORT_LABEL_TEXT,
   type BuilderReviewPayload,
+  type ClientApprovalPayload,
   type CreateBriefResponse,
   type ReviewQuestion,
   type SharedAssumption,
@@ -10,6 +13,7 @@ import { SAMPLE_BAKERY_PREVIEW } from "./sample-bakery";
 
 const ACTIVE_BRIEF_KEY = "briefready.activeBrief.v1";
 const REVIEW_PAYLOAD_KEY = "briefready.reviewPayload.v1";
+const CLIENT_APPROVAL_KEY = "briefready.clientApproval.v1";
 
 export const DEFAULT_SHARED_ASSUMPTIONS: SharedAssumption[] = [
   {
@@ -97,4 +101,40 @@ export function loadReviewPayload(briefId: string): BuilderReviewPayload | null 
   } catch {
     return null;
   }
+}
+
+export function saveClientApproval(approval: ClientApprovalPayload): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CLIENT_APPROVAL_KEY, JSON.stringify(approval));
+  } catch {
+    // Ignore storage quota or private browsing errors in demo mode
+  }
+}
+
+export function loadClientApproval(briefId: string): ClientApprovalPayload | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(CLIENT_APPROVAL_KEY);
+    if (!raw) return null;
+    const parsed = ClientApprovalPayloadSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success || parsed.data.briefId !== briefId) return null;
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+export function formatNumberedQuestionsForChat(
+  projectTitle: string,
+  questions: ReviewQuestion[]
+): string {
+  const header = `Quick scope check for ${projectTitle}:`;
+  const lines = questions.map((q, index) => {
+    const options = q.options
+      .map((opt) => `${opt.label} (${EFFORT_LABEL_TEXT[opt.effortLabel]})`)
+      .join(" / ");
+    return `${index + 1}. ${q.prompt}\n   Options: ${options} (or reply "Decide later")`;
+  });
+  return [header, "", ...lines].join("\n");
 }
