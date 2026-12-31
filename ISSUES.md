@@ -8,9 +8,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 1. [Person 1] Build the app shell and request entry
 
-**Owner** Person 1  
-**Depends on** Nothing  
-**Branch** feat/request-entry
+- **Owner** Person 1
+- **Depends on** Nothing
+- **Branch** feat/request-entry
 
 ### Deliverables
 - Initialize the Next.js and TypeScript interface with Tailwind CSS and shadcn/ui. Establish navigation, typography and responsive spacing.
@@ -28,9 +28,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 2. [Person 2] Implement chat cleaning and evidence checks
 
-**Owner** Person 2  
-**Depends on** Nothing  
-**Branch** feat/evidence-checks
+- **Owner** Person 2
+- **Depends on** Nothing
+- **Branch** feat/evidence-checks
 
 ### Deliverables
 - Define TypeScript and Zod schemas for messages, evidence, questions, approvals and versions. Share example API payloads with the team.
@@ -49,9 +49,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 3. [Person 3] Prepare test fixtures and evaluation
 
-**Owner** Person 3  
-**Depends on** Nothing  
-**Branch** test/request-fixtures
+- **Owner** Person 3
+- **Depends on** Nothing
+- **Branch** test/request-fixtures
 
 ### Deliverables
 - Write ten fictional requests covering a bakery, portfolio, store, booking app, vague deadline, missing content, conflicting messages, shared assumption, client correction and later change.
@@ -68,9 +68,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 4. [Person 1] Build the builder review screen
 
-**Owner** Person 1  
-**Depends on** Issues 1 and 2  
-**Branch** feat/builder-review
+- **Owner** Person 1
+- **Depends on** Issues 1 and 2
+- **Branch** feat/builder-review
 
 ### Deliverables
 - Display three proposed plans, their differences and all four evidence labels.
@@ -88,9 +88,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 5. [Person 2] Build the Three Builders Test and question ranking
 
-**Owner** Person 2  
-**Depends on** Issue 2  
-**Branch** feat/three-builders-test
+- **Owner** Person 2
+- **Depends on** Issue 2
+- **Branch** feat/three-builders-test
 
 ### Deliverables
 - Use the Vercel AI SDK, Zod and an available Gemini Flash-Lite model to request three plausible interpretations concurrently.
@@ -108,9 +108,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 6. [Person 3] Automate core and integration checks
 
-**Owner** Person 3  
-**Depends on** Issues 2, 3 and 5  
-**Branch** test/core-integration
+- **Owner** Person 3
+- **Depends on** Issues 2, 3 and 5
+- **Branch** test/core-integration
 
 ### Deliverables
 - Set up the Vitest workflow using issue 3 fixtures. Run tests without a live AI provider using controlled responses.
@@ -127,9 +127,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 7. [Person 1] Build the client answer and approval flow
 
-**Owner** Person 1  
-**Depends on** Issues 4 and 8 for live integration  
-**Branch** feat/client-approval
+- **Owner** Person 1
+- **Depends on** Issues 4 and 8 for live integration
+- **Branch** feat/client-approval
 
 ### Deliverables
 - Build a phone-friendly client page that opens from a shared link without login.
@@ -147,9 +147,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 8. [Person 2] Persist briefs and implement approval routes
 
-**Owner** Person 2  
-**Depends on** Issues 2 and 5  
-**Branch** feat/brief-persistence
+- **Owner** Person 2
+- **Depends on** Issues 2 and 5
+- **Branch** feat/brief-persistence
 
 ### Deliverables
 - Define Supabase tables and migrations for briefs, source evidence, review choices and versions.
@@ -167,9 +167,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 9. [Person 3] Prepare deployment and setup documentation
 
-**Owner** Person 3  
-**Depends on** Can start after issue 1; final verification needs issue 8  
-**Branch** chore/deployment-setup
+- **Owner** Person 3
+- **Depends on** Can start after issue 1; final verification needs issue 8
+- **Branch** chore/deployment-setup
 
 ### Deliverables
 - Document local setup, environment-variable names, database migrations and Vercel deployment steps.
@@ -186,9 +186,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 10. [Person 1] Build the summary and version comparison UI
 
-**Owner** Person 1  
-**Depends on** Issues 7, 8 and 11 for live integration  
-**Branch** feat/summary-version-view
+- **Owner** Person 1
+- **Depends on** Issues 7, 8 and 11 for live integration
+- **Branch** feat/summary-version-view
 
 ### Deliverables
 - Show Confirmed Scope, Not Included in v1, Open Decisions, Who Provides What and What Done Looks Like.
@@ -206,9 +206,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 11. [Person 2] Implement change versions and exports
 
-**Owner** Person 2  
-**Depends on** Issue 8  
-**Branch** feat/version-diffs-exports
+- **Owner** Person 2
+- **Depends on** Issue 8
+- **Branch** feat/version-diffs-exports
 
 ### Deliverables
 - Create a new draft from an approved version when a change is requested. Preserve the original snapshot.
@@ -226,9 +226,9 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ## 12. [Person 3] Verify the live release and rehearse the demo
 
-**Owner** Person 3  
-**Depends on** Issues 6, 9, 10 and 11  
-**Branch** chore/release-validation
+- **Owner** Person 3
+- **Depends on** Issues 6, 9, 10 and 11
+- **Branch** chore/release-validation
 
 ### Deliverables
 - Run the ten-request evaluation and compare with a single-prompt baseline when available. Record gaps, false confirmations, latency and limitations.
@@ -241,4 +241,3 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 - [ ] Ten cases have observed results. Report missed targets and unavailable measurements honestly.
 - [ ] The demo fits three minutes and shows evidence, approval, export and v2.
 - [ ] README contains the live URL, setup instructions and test report links.
-
