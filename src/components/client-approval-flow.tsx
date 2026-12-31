@@ -407,6 +407,14 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
               </div>
               <div className="flex flex-wrap gap-2 pl-8">
                 <Link
+                  href="/summary"
+                  className={cn(
+                    buttonVariants({ variant: "default", size: "sm" })
+                  )}
+                >
+                  View approved summary
+                </Link>
+                <Link
                   href="/review"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
