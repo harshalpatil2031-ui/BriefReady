@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
+
+  --color-confirmed-bg: var(--confirmed-bg);
+  --color-confirmed-border: var(--confirmed-border);
+  --color-confirmed-text: var(--confirmed-text);
+
+  --color-unclear-bg: var(--unclear-bg);
+  --color-unclear-border: var(--unclear-border);
+  --color-unclear-text: var(--unclear-text);
+
+  --color-missing-bg: var(--missing-bg);
+  --color-missing-border: var(--missing-border);
+  --color-missing-text: var(--missing-text);
+
+  --color-assumption-bg: var(--assumption-bg);
+  --color-assumption-border: var(--assumption-border);
+  --color-assumption-text: var(--assumption-text);
+
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --background: #faf9f6;
+  --foreground: #141619;
+  --surface: #ffffff;
+  --surface-muted: #f3f1ec;
+  --border: #e6e2da;
+  --border-strong: #d3cec3;
+  --muted-foreground: #586069;
+
+  --accent: #1a5c45;
+  --accent-hover: #144936;
+  --accent-soft: #eaf4ef;
+  --accent-foreground: #ffffff;
+  --ring: #1a5c45;
+
+  /* Evidence status palette — paired with icons & text labels, never color alone */
+  --confirmed-bg: #ecfdf3;
+  --confirmed-border: #a6f4c5;
+  --confirmed-text: #115e3b;
+
+  --unclear-bg: #fffbeb;
+  --unclear-border: #f7d97a;
+  --unclear-text: #8a4b00;
+
+  --missing-bg: #fef3f2;
+  --missing-border: #fecdca;
+  --missing-text: #a12016;
+
+  --assumption-bg: #f2f4f7;
+  --assumption-border: #d0d5dd;
+  --assumption-text: #344054;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle receipt perforation divider */
+.receipt-edge {
+  background-image: linear-gradient(
+    to right,
+    var(--border-strong) 50%,
+    transparent 50%
+  );
+  background-position: bottom;
+  background-size: 10px 1px;
+  background-repeat: repeat-x;
+}
+
+/* Subtle grid texture for hero canvas */
+.paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(20, 22, 25, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 22, 25, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Subtle entrance motion that honors reduced-motion preferences */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-rise-delay-1 {
+  animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.animate-rise-delay-2 {
+  animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-rise,
+  .animate-rise-delay-1,
+  .animate-rise-delay-2 {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
