@@ -173,3 +173,37 @@ export const BuilderReviewPayloadSchema = z.object({
 });
 export type BuilderReviewPayload = z.infer<typeof BuilderReviewPayloadSchema>;
 
+/**
+ * Shared contract for Issue 7 (Client Answer & Approval) -> Issue 8 (Persistence) & Issue 10 (Summary).
+ */
+export const ClientAnswerSchema = z.object({
+  questionId: z.string(),
+  selectedOptionId: z.string().optional(),
+  decideLater: z.boolean().default(false),
+  meaningCheckFlagged: z.boolean().default(false),
+  meaningCheckNote: z.string().max(600).optional(),
+});
+export type ClientAnswer = z.infer<typeof ClientAnswerSchema>;
+
+export const ClientApprovalPayloadSchema = z.object({
+  token: z.string(),
+  briefId: z.string(),
+  projectTitle: z.string(),
+  mode: z.enum(["live", "demo"]),
+  version: z.number().int().min(1).default(1),
+  clientName: z
+    .string()
+    .trim()
+    .min(2, "Please enter your name to record approval.")
+    .max(100, "Please keep your name under 100 characters."),
+  approvalConfirmed: z.literal(true, {
+    errorMap: () => ({
+      message: "Please confirm you want to record this shared scope.",
+    }),
+  }),
+  answers: z.array(ClientAnswerSchema),
+  approvedAt: z.string(),
+});
+export type ClientApprovalPayload = z.infer<typeof ClientApprovalPayloadSchema>;
+
+

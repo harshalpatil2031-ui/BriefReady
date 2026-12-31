@@ -33,7 +33,7 @@ import {
   saveReviewPayload,
 } from "@/lib/demo-store";
 import { SAMPLE_BAKERY_PREVIEW } from "@/lib/sample-bakery";
-import { Button } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { StatusBadge } from "./ui/status-badge";
@@ -821,14 +821,22 @@ export function BuilderReviewWorkspace() {
                 Save review for sharing
               </Button>
               {savedPayload && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => void handleCopyJson()}
-                >
-                  <Copy className="h-4 w-4" aria-hidden="true" />
-                  {copiedJson ? "Copied payload JSON" : "Copy outgoing JSON"}
-                </Button>
+                <>
+                  <Link
+                    href="/c/demo"
+                    className={cn(buttonVariants({ variant: "outline" }))}
+                  >
+                    Open client link preview
+                  </Link>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void handleCopyJson()}
+                  >
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    {copiedJson ? "Copied payload JSON" : "Copy outgoing JSON"}
+                  </Button>
+                </>
               )}
             </div>
 
