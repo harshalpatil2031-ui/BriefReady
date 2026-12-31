@@ -1,12 +1,14 @@
 # BriefReady · Round 2 GitHub issues
 
-Three workstreams for the NovaNexus team. Each section is ready to use as a GitHub issue body. Harshal coordinates the shared contract, database and route integration, pull requests and final merge. Owners are suggested from the Round 1 team roles. GitHub usernames are needed to assign issues in GitHub.
+Three workstreams for the NovaNexus team. The published GitHub issues are linked below. Harshal coordinates the shared contract, database and route integration, pull requests and final merge. Owners are suggested from the Round 1 team roles. GitHub assignment requires repository access and each owner's username.
 
 **Shared demo:** paste a messy bakery chat, compare three plans, inspect a client quote, review questions, approve on a phone, export the scope, then propose online payment in v2.
 
 ---
 
 ## 1. Build the builder and client experience
+
+[GitHub issue 1](https://github.com/harshalpatil2031-ui/BriefReady/issues/1)
 
 - **Owner** Pratyusha Padwal
 - **Priority** P0
@@ -45,6 +47,8 @@ Coordinate UI states with issue 2 and Harshal's routes. Use example data during 
 
 ## 2. Build the evidence-backed analysis and versioned backend
 
+[GitHub issue 2](https://github.com/harshalpatil2031-ui/BriefReady/issues/2)
+
 - **Owner** Nishad Kulkarni for analysis and core tests
 - **Integration partner** Harshal Patil for persistence, routes and version locking
 - **Priority** P0
@@ -82,6 +86,8 @@ Keep model suggestions separate from verified evidence. Document the actual mode
 ---
 
 ## 3. Deploy and validate the judge-ready demo
+
+[GitHub issue 3](https://github.com/harshalpatil2031-ui/BriefReady/issues/3)
 
 - **Owner** Harshita Panjwani
 - **Priority** P0

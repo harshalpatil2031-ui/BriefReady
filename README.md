@@ -59,12 +59,12 @@ The model suggests interpretations. Code validates evidence and manages versions
 
 | Owner | Deliverable | Issue |
 | --- | --- | --- |
-| Pratyusha Padwal | Builder and client interface | [Issue 1](ISSUES.md#1-build-the-builder-and-client-experience) |
-| Nishad Kulkarni | Evidence checks and Three Builders Test | [Issue 2](ISSUES.md#2-build-the-evidence-backed-analysis-and-versioned-backend) |
-| Harshita Panjwani | Deployment, test evidence and demo | [Issue 3](ISSUES.md#3-deploy-and-validate-the-judge-ready-demo) |
+| Pratyusha Padwal | Builder and client interface | [Issue 1](https://github.com/harshalpatil2031-ui/BriefReady/issues/1) |
+| Nishad Kulkarni | Evidence checks and Three Builders Test | [Issue 2](https://github.com/harshalpatil2031-ui/BriefReady/issues/2) |
+| Harshita Panjwani | Deployment, test evidence and demo | [Issue 3](https://github.com/harshalpatil2031-ui/BriefReady/issues/3) |
 | Harshal Patil | Integration, persistence coordination and PR review | Coordinates all three workstreams |
 
-The issue links above open the local issue descriptions. Assign the corresponding GitHub issues to the owners once their GitHub usernames are available.
+The full issue descriptions are also in [ISSUES.md](ISSUES.md). The owners are listed in each issue. GitHub assignees can be set once the team members have repository access and their usernames are known.
 
 ## Integration order
 
