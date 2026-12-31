@@ -59,18 +59,17 @@ The model suggests interpretations. Code validates evidence and manages versions
 
 | Owner | Deliverable | Issue |
 | --- | --- | --- |
-| Pratyusha Padwal | Builder and client interface | [Issue 1](https://github.com/harshalpatil2031-ui/BriefReady/issues/1) |
-| Nishad Kulkarni | Evidence checks and Three Builders Test | [Issue 2](https://github.com/harshalpatil2031-ui/BriefReady/issues/2) |
-| Harshita Panjwani | Deployment, test evidence and demo | [Issue 3](https://github.com/harshalpatil2031-ui/BriefReady/issues/3) |
-| Harshal Patil | Integration, persistence coordination and PR review | Coordinates all three workstreams |
+| Person 1 | Builder and client interface | [Issue 1](../../issues/1) |
+| Person 2 | Analysis, API, persistence and versioning | [Issue 2](../../issues/2) |
+| Person 3 | Testing, deployment and demo evidence | [Issue 3](../../issues/3) |
 
-The full issue descriptions are also in [ISSUES.md](ISSUES.md). The owners are listed in each issue. GitHub assignees can be set once the team members have repository access and their usernames are known.
+The full issue descriptions are also in [ISSUES.md](ISSUES.md). Assign the GitHub issues once team access and usernames are available.
 
 ## Integration order
 
-1. Harshal and Nishad agree on the brief, evidence, question, approval and version data contract. Share it with Pratyusha and Harshita before parallel implementation.
-2. Pratyusha builds against example data while Nishad implements analysis. Harshal coordinates persistence and connects the routes.
-3. Harshita prepares the ten-request test set and deployment checklist while the features are built.
+1. Person 2 proposes the brief, evidence, question, approval and version data contract. All three review example payloads before parallel implementation.
+2. Person 1 builds against example data while Person 2 implements analysis, persistence and routes. Person 3 checks the integrated flow as endpoints become available.
+3. Person 3 prepares the ten-request test set and deployment checklist while the features are built.
 4. Merge the end-to-end bakery flow, run tests, deploy and rehearse the three-minute demo.
 
 ## Round 2 definition of done
@@ -99,4 +98,4 @@ Round 2 excludes billing, project boards, autonomous agents, client chatbots, au
 
 ## Testing and deployment
 
-Harshita will add the live URL, setup commands, environment-variable names, migration steps and test results as the implementation lands. Keep credentials out of the repository. Report measured results separately from targets. The initial targets are zero false confirmations across ten requests and a client flow under two minutes.
+Person 3 will add the live URL, setup commands, environment-variable names, migration steps and test results as the implementation lands. Keep credentials out of the repository. Report measured results separately from targets. The initial targets are zero false confirmations across ten requests and a client flow under two minutes.
