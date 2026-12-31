@@ -2,26 +2,101 @@
 
 **Every requirement has a receipt.**
 
-BriefReady turns a messy client request into a reviewed, evidence-backed project scope. The builder checks suggested questions, the client answers and approves, and the approved version stays available when a change is proposed.
+BriefReady helps freelancers, student developers and small teams turn scattered client messages into a scope both sides can understand and approve. Every confirmed point links back to the client's words. Later changes get their own version and a visible record of what changed.
 
-## Round 2 goal
+Built by **NovaNexus** for MeetAndHack Hackathon (BuildX).
 
-Ship a deployed prototype for the NovaNexus team’s MeetAndHack BuildX demo. The three-minute walkthrough starts with a bakery chat and ends with a locked v1, a downloadable spec and an online-payment change in v2.
+## Project status
 
-## Build plan
+Round 1 cleared. Round 2 is the working prototype and deployment. This repository currently contains the build plan and team issues. The application and live deployment are still to be built.
 
-See [ISSUES.md](ISSUES.md) for the three workstreams, owners, acceptance criteria and demo evidence. Harshal coordinates integration. Agree on the shared data contract before building the UI and server in parallel.
+## The problem
+
+“Build a modern website for my bakery quickly” leaves ordering, delivery, content ownership and deadlines open to interpretation. Builders fill those gaps with guesses, and clients discover the mismatch after work starts.
+
+BriefReady gives the builder a short review process and the client a phone-friendly set of choices. Both receive a shared scope with evidence, open decisions and clear exclusions.
+
+## How the flow works
+
+1. **Paste and clean** — The builder pastes a request or chat. The app normalizes speaker labels and removes timestamps while retaining client wording.
+2. **Compare three plans** — The Three Builders Test explores three plausible interpretations in parallel. Code checks quotes and ranks differences by likely rework. A fixed checklist catches assumptions the plans share.
+3. **Review** — The builder edits or removes questions, reviews evidence and shares a client link with up to seven questions.
+4. **Answer and approve** — The client chooses options, can flag a misunderstanding or leave a decision open, and types their name to approve the shared record.
+5. **Export and change** — The approved version becomes read-only. The builder downloads Markdown or copies a WhatsApp summary. A new request creates a draft version with a diff and a manual time/cost note.
+
+## What the client receives
+
+| Section | Contents |
+| --- | --- |
+| Confirmed Scope | Agreed work with links to the supporting client words or answers |
+| Not Included in v1 | Options explicitly left out of this version |
+| Open Decisions | Questions the client chose to decide later |
+| Who Provides What | Owners for photos, text, logo, domain and account details |
+| What Done Looks Like | Plain-language checks for completion |
+
+## Evidence labels
+
+| Label | Meaning |
+| --- | --- |
+| Confirmed | Supported by an explicit client statement or answer |
+| Unclear | The wording has more than one plausible interpretation |
+| Missing | A relevant decision has no answer yet |
+| Silent Assumption | A shared assumption that still needs confirmation |
 
 ## Planned stack
 
-Next.js, TypeScript, Tailwind CSS, accessible components, Zod, Vercel AI SDK with Gemini, Supabase PostgreSQL, Vitest and Vercel. Use a clearly labeled demo mode when an AI key is unavailable.
+| Layer | Choice |
+| --- | --- |
+| App | Next.js, TypeScript, Tailwind CSS and accessible UI components |
+| Analysis | Vercel AI SDK, Zod and a Gemini Flash-Lite model available to the team |
+| Persistence | Supabase PostgreSQL with saved version snapshots |
+| Core logic | TypeScript for cleaning, quote checks, ranking, exclusions and diffs |
+| Tests and hosting | Vitest and Vercel |
 
-## Definition of done
+The model suggests interpretations. Code validates evidence and manages versions. The builder reviews suggestions and the client approves the record. Provider credentials stay on the server. If a demo fallback is implemented, label it clearly in the UI and demo notes.
 
-- Paste and clean a chat, compare three plans and verify client quotes.
-- Review up to seven questions and share a mobile-friendly client link.
-- Approve a read-only version, export Markdown and copy a WhatsApp summary.
-- Propose and approve a change with a visible diff and a manual effort note.
-- Deploy the app and document results from ten sample requests.
+## Team workstreams
 
-Implementation and deployment instructions will be added as the prototype is built.
+| Owner | Deliverable | Issue |
+| --- | --- | --- |
+| Pratyusha Padwal | Builder and client interface | [Issue 1](ISSUES.md#1-build-the-builder-and-client-experience) |
+| Nishad Kulkarni | Evidence checks and Three Builders Test | [Issue 2](ISSUES.md#2-build-the-evidence-backed-analysis-and-versioned-backend) |
+| Harshita Panjwani | Deployment, test evidence and demo | [Issue 3](ISSUES.md#3-deploy-and-validate-the-judge-ready-demo) |
+| Harshal Patil | Integration, persistence coordination and PR review | Coordinates all three workstreams |
+
+The issue links above open the local issue descriptions. Assign the corresponding GitHub issues to the owners once their GitHub usernames are available.
+
+## Integration order
+
+1. Harshal and Nishad agree on the brief, evidence, question, approval and version data contract. Share it with Pratyusha and Harshita before parallel implementation.
+2. Pratyusha builds against example data while Nishad implements analysis. Harshal coordinates persistence and connects the routes.
+3. Harshita prepares the ten-request test set and deployment checklist while the features are built.
+4. Merge the end-to-end bakery flow, run tests, deploy and rehearse the three-minute demo.
+
+## Round 2 definition of done
+
+- [ ] A pasted chat produces three plausible plans, checked quotes and up to seven ranked questions.
+- [ ] The builder can review questions and share a mobile-friendly client link.
+- [ ] Client answers, undecided choices and approval persist. Approved versions remain read-only.
+- [ ] The summary contains all five sections and supports Markdown download and WhatsApp copy.
+- [ ] An online-payment request creates a v2 draft with a visible diff and builder-entered effort note.
+- [ ] The deployed URL and a fresh-session walkthrough work with persistent storage.
+- [ ] Tests and observed results from ten sample requests are documented.
+
+## Three-minute demo
+
+| Time | Show |
+| --- | --- |
+| 0:00–0:30 | Paste the messy bakery chat and run analysis |
+| 0:30–1:10 | Compare plans, inspect an exact client quote and review a shared assumption |
+| 1:10–1:55 | Open the client link, answer questions and approve |
+| 1:55–2:20 | Show the read-only summary and export |
+| 2:20–3:00 | Add online payment, show the v1/v2 diff and approve the change |
+
+## Scope and limits
+
+Round 2 excludes billing, project boards, autonomous agents, client chatbots, automatic price estimates, direct WhatsApp/email integrations and legal e-signatures. A typed name records approval and has no legal-signature claim. Private links may be forwarded, so keep personal information to a minimum and support deletion. Warn users before sending text to an AI provider.
+
+## Testing and deployment
+
+Harshita will add the live URL, setup commands, environment-variable names, migration steps and test results as the implementation lands. Keep credentials out of the repository. Report measured results separately from targets. The initial targets are zero false confirmations across ten requests and a client flow under two minutes.
