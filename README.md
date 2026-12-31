@@ -57,20 +57,22 @@ The model suggests interpretations. Code validates evidence and manages versions
 
 ## Team workstreams
 
-| Owner | Deliverable | Issue |
-| --- | --- | --- |
-| Person 1 | Builder and client interface | [Issue 1](../../issues/1) |
-| Person 2 | Analysis, API, persistence and versioning | [Issue 2](../../issues/2) |
-| Person 3 | Testing, deployment and demo evidence | [Issue 3](../../issues/3) |
+Each person owns four issues. The numbers below link to the GitHub issues. Full tasks, dependencies, suggested branches and completion checks are in [ISSUES.md](ISSUES.md).
 
-The full issue descriptions are also in [ISSUES.md](ISSUES.md). Assign the GitHub issues once team access and usernames are available.
+| Owner | Steps |
+| --- | --- |
+| Person 1 · Interface | [1. Request entry](../../issues/1) · [4. Builder review](../../issues/4) · [7. Client approval](../../issues/7) · [10. Summary and versions](../../issues/10) |
+| Person 2 · Core and server | [2. Evidence checks](../../issues/2) · [5. Three Builders Test](../../issues/5) · [8. Persistence](../../issues/8) · [11. Changes and exports](../../issues/11) |
+| Person 3 · Quality and delivery | [3. Test fixtures](../../issues/3) · [6. Automated checks](../../issues/6) · [9. Deployment setup](../../issues/9) · [12. Release validation](../../issues/12) |
 
 ## Integration order
 
-1. Person 2 proposes the brief, evidence, question, approval and version data contract. All three review example payloads before parallel implementation.
-2. Person 1 builds against example data while Person 2 implements analysis, persistence and routes. Person 3 checks the integrated flow as endpoints become available.
-3. Person 3 prepares the ten-request test set and deployment checklist while the features are built.
-4. Merge the end-to-end bakery flow, run tests, deploy and rehearse the three-minute demo.
+1. Start issues 1, 2 and 3 together. Person 2 shares example API payloads for the team to review.
+2. Build issues 4 and 5 in parallel. Person 3 prepares automated checks in issue 6.
+3. Integrate client approval and persistence in issues 7 and 8. Start deployment preparation in issue 9.
+4. Connect the summary and version changes in issues 10 and 11. Finish the live walkthrough and demo in issue 12.
+
+Work can begin with example data before dependent routes land. Follow each issue's dependency notes for final integration. Assign GitHub owners once team access and usernames are available.
 
 ## Round 2 definition of done
 

@@ -1,178 +1,244 @@
-# BriefReady · Round 2 GitHub issues
+# BriefReady · Round 2 implementation issues
 
-Three workstreams for the NovaNexus team. The published GitHub issues are linked below. Person 2 owns the shared contract, database and route integration. All three review pull requests and the final merge. GitHub assignment requires repository access and each owner's username.
+Twelve steps, four per person. Issue numbers match GitHub. Each step has an owner, dependencies, deliverables and completion checks. Review each other's pull requests.
 
-**Shared demo:** paste a messy bakery chat, compare three plans, inspect a client quote, review questions, approve on a phone, export the scope, then propose online payment in v2.
-
----
-
-## 1. Build the builder and client experience
-
-[GitHub issue 1](../../issues/1)
-
-- **Owner** Person 1
-- **Priority** P0
-- **Suggested labels** `frontend`, `priority:p0`
-- **Suggested branch** `feat/builder-client-experience`
-- **Dependency** Agree on example data and API responses with Person 2 first.
-
-### Goal
-
-Make the review and approval flow easy to understand on a laptop or phone. Judges should be able to see why each decision matters and where the evidence came from.
-
-### Deliverables
-
-- Build a responsive Next.js and TypeScript workspace using Tailwind and accessible components. Include a paste field, bakery sample, privacy notice and analysis action.
-- Show the three proposed plans and their differences. Display Confirmed, Unclear, Missing and Silent Assumption in words. Let the builder expand a confirmed point to see the exact client quote.
-- Let the builder edit, remove, reorder and preselect up to seven questions. Show Fastest, Standard or Adds time/cost beside each choice. Surface assumptions and items excluded from v1.
-- Build a phone-friendly client link with tap choices, Not sure / Decide later, and “That's not what I meant.” Capture a name and an explicit approval action. Describe it as a shared approval record.
-- Render the read-only approved summary with Confirmed Scope, Not Included in v1, Open Decisions, Who Provides What and What Done Looks Like. Add Markdown download and Copy WhatsApp Summary actions.
-- Show the previous approved version beside the proposed change, including additions, removals, the builder's time/cost note and approval status.
-- Handle loading, empty, failed request and invalid-link states. Include keyboard focus, readable contrast and labels for controls.
-- Add visible warnings for vague words such as modern, simple and soon. Let the builder inspect the wording and resolve it with a question.
-- Open the client link without a login. Provide a read-only web page and a numbered chat version of the questions for clients who prefer to reply in chat.
-- Show the client's exact words beside the plain-language explanation in the client view. Make the meaning-check action available there.
-
-### Build order
-
-1. Draft the paste and review screens with a bakery fixture. Show the original quote beside each confirmed point.
-2. Connect review edits and sharing to the API agreed with Person 2. Preserve unsaved edits when a request fails.
-3. Build the client answer, approval and read-only pages. Then add the version comparison and export actions.
-4. Walk through the full flow with Person 3 at phone width and with keyboard navigation.
-
-### Screen states to cover
-
-| State | Expected behavior |
-| --- | --- |
-| Empty request | Explain what to paste and offer the bakery sample |
-| Analysis running or failed | Show progress, then a useful retry action if it fails |
-| Review | Show evidence, assumptions and editable questions |
-| Client decides later | Keep the decision open in the summary |
-| Approval complete | Show the saved read-only version and export actions |
-| Invalid or expired link | Explain that the client needs a new link |
-
-### Acceptance criteria
-
-- [ ] Paste the bakery chat, open review and share a client link using the integrated API.
-- [ ] Expand a confirmed point and see the exact client wording. Flagging a misunderstanding leaves it for review.
-- [ ] Complete the client flow at a narrow phone width and with a keyboard. Decide later appears under Open Decisions.
-- [ ] Approval opens a read-only summary with all five sections. Download and copy actions work.
-- [ ] A payment change displays the v1/v2 difference and manual effort note. v1 remains available.
-- [ ] Submit a PR with desktop and mobile screenshots and a short walkthrough of the integrated flow.
-
-### Review notes
-
-Coordinate UI states with Person 2's routes in issue 2. Use example data during development and replace it with the agreed API responses before the final demo.
+**Demo path** — Paste a bakery chat, compare three plans, inspect evidence, answer on a phone, approve v1, export the scope and propose online payment in v2.
 
 ---
 
-## 2. Build the evidence-backed analysis and versioned backend
+## 1. [Person 1] Build the app shell and request entry
 
-[GitHub issue 2](../../issues/2)
-
-- **Owner** Person 2 for analysis, core tests, persistence, routes and version locking
-- **Priority** P0
-- **Suggested labels** `backend`, `ai`, `priority:p0`
-- **Suggested branch** `feat/three-builders-analysis`
-- **Dependency** Agree on shared types with Persons 1 and 3 before implementation.
-
-### Goal
-
-Make the Three Builders Test the core of the demo. The model proposes interpretations, code checks evidence and ranks gaps, and people review and approve the scope.
+**Owner** Person 1  
+**Depends on** Nothing  
+**Branch** feat/request-entry
 
 ### Deliverables
+- Initialize the Next.js and TypeScript interface with Tailwind CSS and shadcn/ui. Establish navigation, typography and responsive spacing.
+- Add a request form for a paragraph or full chat, a fictional bakery sample and a notice before text is sent to an AI provider.
+- Create loading, empty and failure states. Preserve pasted text on failure.
+- Connect the form to the API contract agreed with Person 2 in issue 2.
 
-- Define TypeScript and Zod schemas for source messages, evidence, plans, questions, choices, approvals and versions. Share example request/response payloads with the team.
-- Clean timestamps and normalize speaker labels while preserving client wording. Only client messages or explicit client answers can support Confirmed. Mark unmatched or ambiguous quotes Unclear.
-- Run three plausible interpretations concurrently through the Vercel AI SDK and a Gemini Flash-Lite model available to the team. Validate structured output. Provide a clearly labeled deterministic demo fallback for missing provider access.
-- Compare plans and rank differences by likely rework. Keep up to seven questions. Use a fixed checklist for shared assumptions such as content, domain, ordering, payment and delivery. Label effort choices and derive Not Included from unselected options.
-- Connect the analysis to Next.js routes and Supabase persistence. Support builder review, sharing, client answers, approval, read-only viewing and deletion. Keep provider credentials on the server and collect minimal personal data.
-- Save approved versions as immutable snapshots. Create changes as new drafts with a diff and builder-entered time/cost note. Keep v1 unchanged until the client approves v2. Generate Markdown and WhatsApp summaries from the saved version.
-- Add Vitest coverage for speaker handling, quote matching, ranking limits, shared assumptions, undecided answers and version comparison.
-- Provide separate private links for builder and client views. Explain before analysis that pasted text is sent to the configured AI provider and offer deletion of stored briefs.
-- Treat pasted messages as source data throughout analysis. Keep approval under client control and require builder review before sharing.
-- Aim for a 3–5 second analysis response by running plans together. Measure actual latency and document provider limits.
-
-### Build order
-
-1. Share example payloads for creating a brief, reviewing questions, submitting answers, approving and proposing a change. Agree on error responses with Person 1.
-2. Implement cleaning and evidence validation first. Add fixtures for client text, builder text, ambiguous wording and invented quotes.
-3. Add the three concurrent plans, comparison, checklist and question ranking. Keep model suggestions separate from verified evidence.
-4. Connect persistence and version snapshots. Exercise the complete v1 approval and v2 payment change through the API.
-
-### Data and behavior to agree on
-
-| Record | Minimum information |
-| --- | --- |
-| Evidence | Point, status, exact source quote and source message reference |
-| Question | Topic, reason, ranked choices and effort labels |
-| Approval | Version, client answers, typed name and approval time |
-| Version | Scope sections, status, previous version reference and change note |
-
-Include tests for a builder-only claim, a quote absent from the source, a shared assumption, a decide-later answer and an attempted edit to an approved version.
-
-### Acceptance criteria
-
-- [ ] Exact client quotes can be traced to the source. Builder statements and invented quotes never become Confirmed.
-- [ ] Three provider calls run concurrently when configured. Demo fallback is visibly identified when used.
-- [ ] The client link works without login, and the builder and client links open their respective views.
-- [ ] The bakery example surfaces a meaningful difference and at least one shared assumption. No more than seven questions reach the client.
-- [ ] Review edits and client answers survive refresh with persistent storage. Only an explicit client approval locks the version.
-- [ ] Adding online payment creates v2 with a visible diff and manual effort note. The approved v1 snapshot stays unchanged.
-- [ ] Tests pass. The PR includes sample inputs, outputs and instructions for the UI integration.
-
-### Review notes
-
-Keep model suggestions separate from verified evidence. Document the actual model ID and any provider limits. Person 1 checks the API integration and Person 3 runs the end-to-end tests before merge.
+### Done when
+- [ ] A user can paste or load the sample and start analysis.
+- [ ] Empty input cannot be submitted. Failed requests offer retry without losing text.
+- [ ] Phone and desktop layouts work with labeled controls and keyboard focus.
+- [ ] PR includes screenshots and a walkthrough.
 
 ---
 
-## 3. Deploy and validate the judge-ready demo
+## 2. [Person 2] Implement chat cleaning and evidence checks
 
-[GitHub issue 3](../../issues/3)
-
-- **Owner** Person 3
-- **Priority** P0
-- **Suggested labels** `qa`, `deployment`, `priority:p0`
-- **Suggested branch** `chore/deployment-and-test-evidence`
-- **Dependency** Prepare test cases and deployment instructions immediately. Verify the integrated app after issues 1 and 2 land.
-
-### Goal
-
-Deliver a reproducible deployment, documented test evidence and a rehearsed three-minute walkthrough. Record actual results so the team can explain both strengths and limits.
+**Owner** Person 2  
+**Depends on** Nothing  
+**Branch** feat/evidence-checks
 
 ### Deliverables
+- Define TypeScript and Zod schemas for messages, evidence, questions, approvals and versions. Share example API payloads with the team.
+- Normalize timestamps and speaker labels while preserving client wording. Handle plain paragraphs and multi-speaker chats.
+- Validate proposed quotes against client messages. Mark unsupported or ambiguous points Unclear. Use Confirmed only for explicit client statements or answers.
+- Represent Confirmed, Unclear, Missing and Silent Assumption. Flag vague words such as modern, simple and soon.
+- Add Vitest cases for client quotes, builder-only claims, missing quotes, ambiguity and cleaning.
 
-- Write setup instructions, environment-variable names, database migration steps and Vercel deployment steps. Add an example environment file without real credentials. Coordinate Supabase and hosting setup with Person 2.
-- Deploy the integrated Next.js app to Vercel with persistent Supabase storage. Verify the live URL, shared client link and saved approval in a fresh browser session.
-- Prepare ten sample requests covering messy chats, vague deadlines, missing content, conflicting interpretations and shared assumptions. Write expected gaps before running the app. Compare with a single-prompt baseline when provider access permits.
-- Test the bakery flow on desktop and phone, including quote accuracy, decide-later answers, meaning checks, read-only approval, export, deletion and the payment change in v2.
-- Collect feedback from student developers or freelancers with permission. Record completion time, effort-label feedback and meaning-check use. Separate measured results from targets.
-- Aim to collect feedback from 5–8 freelancers, student developers or small teams. Ask about past scope mismatches, missing details, rework time and current approval habits.
-- Compare manually listed gaps against a single-prompt baseline on all ten requests when available. Track false confirmations, phone completion time, simpler-option choices and mistakes caught by the meaning check.
-- Prepare a three-minute script and a fallback recording or screenshots. Document known limits, privacy and accessibility observations, and any remaining defects.
+### Done when
+- [ ] Person 1 can use the shared payload examples.
+- [ ] Each confirmed point references an actual client quote or answer.
+- [ ] Invented quotes and builder-only claims never become confirmed.
+- [ ] Tests pass with a messy bakery chat fixture.
 
-### Test plan
+---
 
-Prepare ten fixtures before evaluation. Include a bakery chat, a portfolio request, a shop with payments, a booking site, a vague deadline, missing content, conflicting messages, a shared assumption, a client correction and a post-approval change. For each fixture record expected gaps, detected gaps, false confirmations and notes. Mark any baseline or timing result that could not be measured.
+## 3. [Person 3] Prepare test fixtures and evaluation
 
-### Release checklist
+**Owner** Person 3  
+**Depends on** Nothing  
+**Branch** test/request-fixtures
 
-1. Run the agreed automated tests and record the result.
-2. Deploy the integrated app with persistent storage and verify the live URL in a fresh session.
-3. Complete the bakery flow on desktop and phone, including export and the v2 change.
-4. Record defects with reproduction steps, then rehearse the three-minute demo and save a fallback recording or screenshots.
+### Deliverables
+- Write ten fictional requests covering a bakery, portfolio, store, booking app, vague deadline, missing content, conflicting messages, shared assumption, client correction and later change.
+- Record expected gaps and explicit client statements before running the app.
+- Create a results template for detected gaps, false confirmations, analysis time, single-prompt baseline and notes.
+- Prepare a feedback script about misunderstandings, rework time and approval habits. Aim for 5–8 potential users with permission.
 
-### Acceptance criteria
+### Done when
+- [ ] Ten fixtures and expected answers are available to the team.
+- [ ] The evaluation template distinguishes targets from observed results.
+- [ ] Persons 1 and 2 review the demo wording and evidence expectations.
 
-- [ ] The live URL opens and a fresh session can complete the persisted approval flow.
-- [ ] A teammate can follow the README from a fresh checkout using their own configuration.
-- [ ] Ten cases have documented expected gaps and observed results, including false confirmations and baseline comparisons where available.
-- [ ] Report results against the PDF targets of zero false confirmations, under two minutes for client completion and at least one mistake caught by the meaning check. Record analysis latency and effort-label choices.
-- [ ] A phone walkthrough and keyboard check are recorded. Unresolved defects have clear reproduction steps.
-- [ ] The demo shows paste, three plans, exact evidence, client approval, export and the v2 change within three minutes.
-- [ ] The PR includes the live URL, test report, demo script and known limitations.
+---
 
-### Review notes
+## 4. [Person 1] Build the builder review screen
 
-Start with sample data and a checklist while the app is being built. Report unavailable measurements honestly. Keep personal details out of test fixtures and screenshots.
+**Owner** Person 1  
+**Depends on** Issues 1 and 2  
+**Branch** feat/builder-review
+
+### Deliverables
+- Display three proposed plans, their differences and all four evidence labels.
+- Make exact client quotes expandable beside confirmed points. Show vague-word warnings and shared assumptions.
+- Let the builder edit, remove, reorder and preselect up to seven questions. Show Fastest, Standard and Adds time/cost choices.
+- Add a review action before sharing. Use example data until issue 5 provides analysis results.
+
+### Done when
+- [ ] A builder can review the bakery plans and inspect an exact quote.
+- [ ] Question edits and selections appear in outgoing review data.
+- [ ] Assumptions and unselected options are clear.
+- [ ] Keyboard and narrow-screen walkthroughs pass.
+
+---
+
+## 5. [Person 2] Build the Three Builders Test and question ranking
+
+**Owner** Person 2  
+**Depends on** Issue 2  
+**Branch** feat/three-builders-test
+
+### Deliverables
+- Use the Vercel AI SDK, Zod and an available Gemini Flash-Lite model to request three plausible interpretations concurrently.
+- Validate structured responses and pass suggested quotes through evidence checks. Provide a labeled deterministic demo mode when provider access is unavailable.
+- Compare plans, rank differences by likely rework and return up to seven questions. Include a fixed checklist for shared assumptions about content, domain, delivery and payment.
+- Label choices by effort and derive Not Included from unselected options. Test ranking and shared assumptions.
+
+### Done when
+- [ ] The bakery example shows three plausible plans and meaningful differences.
+- [ ] A shared assumption appears even when all plans agree.
+- [ ] Provider calls run together. Record actual latency against the 3–5 second target.
+- [ ] Invalid output cannot create confirmed evidence. Demo mode is labeled.
+
+---
+
+## 6. [Person 3] Automate core and integration checks
+
+**Owner** Person 3  
+**Depends on** Issues 2, 3 and 5  
+**Branch** test/core-integration
+
+### Deliverables
+- Set up the Vitest workflow using issue 3 fixtures. Run tests without a live AI provider using controlled responses.
+- Cover source matching, speaker handling, question limits, shared assumptions and decide-later behavior.
+- Add integration checks as routes land for review, approval, saved versions and exports.
+- Document the test command and report failures with reproduction steps.
+
+### Done when
+- [ ] Automated tests run from a fresh checkout.
+- [ ] Tests cover failure and undecided cases as well as the bakery flow.
+- [ ] Results are shared with Persons 1 and 2 before release.
+
+---
+
+## 7. [Person 1] Build the client answer and approval flow
+
+**Owner** Person 1  
+**Depends on** Issues 4 and 8 for live integration  
+**Branch** feat/client-approval
+
+### Deliverables
+- Build a phone-friendly client page that opens from a shared link without login.
+- Show explanations beside exact client words. Add tap choices, Not sure / Decide later and "That's not what I meant."
+- Capture a typed name and explicit approval. Explain that approval records the shared scope.
+- Offer a numbered question summary for chat replies. Handle invalid links and failed submissions.
+
+### Done when
+- [ ] A client can answer and approve at phone width without login.
+- [ ] Decide later remains open and a meaning correction is visible to the builder.
+- [ ] Numbered chat copy contains the same questions as the page.
+- [ ] Failed submission preserves entered answers.
+
+---
+
+## 8. [Person 2] Persist briefs and implement approval routes
+
+**Owner** Person 2  
+**Depends on** Issues 2 and 5  
+**Branch** feat/brief-persistence
+
+### Deliverables
+- Define Supabase tables and migrations for briefs, source evidence, review choices and versions.
+- Implement Next.js routes to create a brief, save builder review, share, record client answers, approve and delete.
+- Provide separate private builder and client links. Keep provider credentials on the server and collect only needed data.
+- Save approved versions as read-only snapshots. Only explicit client approval locks a version. Publish route examples for Persons 1 and 3.
+
+### Done when
+- [ ] Review and answers persist after refresh and in a fresh session.
+- [ ] A client can approve and v1 becomes read-only.
+- [ ] Attempts to edit an approved snapshot are rejected.
+- [ ] Deletion removes the stored brief and its shared link no longer opens it.
+
+---
+
+## 9. [Person 3] Prepare deployment and setup documentation
+
+**Owner** Person 3  
+**Depends on** Can start after issue 1; final verification needs issue 8  
+**Branch** chore/deployment-setup
+
+### Deliverables
+- Document local setup, environment-variable names, database migrations and Vercel deployment steps.
+- Add an example environment file without credentials. Coordinate Supabase setup with Person 2.
+- Prepare a Vercel preview and record configuration steps. Label demo fallback when no provider key is available.
+- Document privacy, accessibility and provider limits.
+
+### Done when
+- [ ] A teammate can follow the README from a fresh checkout.
+- [ ] A preview URL opens and reaches the configured database after integration.
+- [ ] No real credentials appear in the repository or screenshots.
+
+---
+
+## 10. [Person 1] Build the summary and version comparison UI
+
+**Owner** Person 1  
+**Depends on** Issues 7, 8 and 11 for live integration  
+**Branch** feat/summary-version-view
+
+### Deliverables
+- Show Confirmed Scope, Not Included in v1, Open Decisions, Who Provides What and What Done Looks Like.
+- Add Markdown download and Copy WhatsApp Summary actions connected to the saved version.
+- Build a change request form and side-by-side v1/v2 view. Show additions, removals, status and the builder's manual time/cost note.
+- Show the approved version as read-only and label pending changes.
+
+### Done when
+- [ ] All five sections render from saved data.
+- [ ] Download and copy actions use the selected version.
+- [ ] Online payment appears in v2 while v1 remains visible.
+- [ ] Screenshots cover desktop and phone layouts.
+
+---
+
+## 11. [Person 2] Implement change versions and exports
+
+**Owner** Person 2  
+**Depends on** Issue 8  
+**Branch** feat/version-diffs-exports
+
+### Deliverables
+- Create a new draft from an approved version when a change is requested. Preserve the original snapshot.
+- Compare scope, exclusions, open decisions and responsibilities. Return additions and removals with a builder-entered time/cost note.
+- Generate Markdown and WhatsApp text from the selected saved version. Keep v2 pending until explicit client approval.
+- Add tests for the payment change, immutable v1, v2 approval and export contents.
+
+### Done when
+- [ ] Adding online payment creates a separate v2 draft with a readable diff.
+- [ ] v1 is unchanged after v2 is created and approved.
+- [ ] Exports match the chosen version and include all five sections.
+- [ ] Person 1 can render the diff and export responses without manual edits.
+
+---
+
+## 12. [Person 3] Verify the live release and rehearse the demo
+
+**Owner** Person 3  
+**Depends on** Issues 6, 9, 10 and 11  
+**Branch** chore/release-validation
+
+### Deliverables
+- Run the ten-request evaluation and compare with a single-prompt baseline when available. Record gaps, false confirmations, latency and limitations.
+- Test the deployed bakery flow on desktop and phone, including keyboard use, meaning checks, deletion, exports and the payment change.
+- Time client completion against the two-minute target. Record effort choices and whether the meaning check catches a mistake.
+- Collect feedback with permission, fix or log defects, and prepare a three-minute script and fallback recording or screenshots.
+
+### Done when
+- [ ] The live URL completes the flow with persistent data in a fresh session.
+- [ ] Ten cases have observed results. Report missed targets and unavailable measurements honestly.
+- [ ] The demo fits three minutes and shows evidence, approval, export and v2.
+- [ ] README contains the live URL, setup instructions and test report links.
+
