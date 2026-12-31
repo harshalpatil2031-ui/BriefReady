@@ -47,8 +47,8 @@ BriefReady gives the builder a short review process and the client a phone-frien
 
 | Layer | Choice |
 | --- | --- |
-| App | Next.js, TypeScript, Tailwind CSS and accessible UI components |
-| Analysis | Vercel AI SDK, Zod and a Gemini Flash-Lite model available to the team |
+| App | Next.js, TypeScript, Tailwind CSS and shadcn/ui |
+| Analysis | Vercel AI SDK, Zod and Gemini Flash-Lite. The PDF names Gemini 3.5 Flash-Lite. Confirm the available model ID before implementation. |
 | Persistence | Supabase PostgreSQL with saved version snapshots |
 | Core logic | TypeScript for cleaning, quote checks, ranking, exclusions and diffs |
 | Tests and hosting | Vitest and Vercel |
@@ -81,6 +81,8 @@ The full issue descriptions are also in [ISSUES.md](ISSUES.md). Assign the GitHu
 - [ ] An online-payment request creates a v2 draft with a visible diff and builder-entered effort note.
 - [ ] The deployed URL and a fresh-session walkthrough work with persistent storage.
 - [ ] Tests and observed results from ten sample requests are documented.
+- [ ] Vague words are highlighted, client links work without login, and numbered questions can be copied into chat.
+- [ ] Separate builder and client links, provider disclosure and brief deletion work.
 
 ## Three-minute demo
 
@@ -96,6 +98,10 @@ The full issue descriptions are also in [ISSUES.md](ISSUES.md). Assign the GitHu
 
 Round 2 excludes billing, project boards, autonomous agents, client chatbots, automatic price estimates, direct WhatsApp/email integrations and legal e-signatures. A typed name records approval and has no legal-signature claim. Private links may be forwarded, so keep personal information to a minimum and support deletion. Warn users before sending text to an AI provider.
 
+After the hackathon, consider Hindi, Marathi and Tamil responses, project-specific checklists, screenshot or voice-note inputs and milestone checklists.
+
 ## Testing and deployment
 
 Person 3 will add the live URL, setup commands, environment-variable names, migration steps and test results as the implementation lands. Keep credentials out of the repository. Report measured results separately from targets. The initial targets are zero false confirmations across ten requests and a client flow under two minutes.
+
+Also record analysis latency against the 3–5 second target, gaps found versus a single-prompt baseline, effort-label choices and mistakes caught by the meaning check. Aim for feedback from 5–8 potential users and report the actual sample size.

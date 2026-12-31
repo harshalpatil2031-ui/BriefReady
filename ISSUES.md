@@ -29,6 +29,9 @@ Make the review and approval flow easy to understand on a laptop or phone. Judge
 - Render the read-only approved summary with Confirmed Scope, Not Included in v1, Open Decisions, Who Provides What and What Done Looks Like. Add Markdown download and Copy WhatsApp Summary actions.
 - Show the previous approved version beside the proposed change, including additions, removals, the builder's time/cost note and approval status.
 - Handle loading, empty, failed request and invalid-link states. Include keyboard focus, readable contrast and labels for controls.
+- Add visible warnings for vague words such as modern, simple and soon. Let the builder inspect the wording and resolve it with a question.
+- Open the client link without a login. Provide a read-only web page and a numbered chat version of the questions for clients who prefer to reply in chat.
+- Show the client's exact words beside the plain-language explanation in the client view. Make the meaning-check action available there.
 
 ### Build order
 
@@ -86,6 +89,9 @@ Make the Three Builders Test the core of the demo. The model proposes interpreta
 - Connect the analysis to Next.js routes and Supabase persistence. Support builder review, sharing, client answers, approval, read-only viewing and deletion. Keep provider credentials on the server and collect minimal personal data.
 - Save approved versions as immutable snapshots. Create changes as new drafts with a diff and builder-entered time/cost note. Keep v1 unchanged until the client approves v2. Generate Markdown and WhatsApp summaries from the saved version.
 - Add Vitest coverage for speaker handling, quote matching, ranking limits, shared assumptions, undecided answers and version comparison.
+- Provide separate private links for builder and client views. Explain before analysis that pasted text is sent to the configured AI provider and offer deletion of stored briefs.
+- Treat pasted messages as source data throughout analysis. Keep approval under client control and require builder review before sharing.
+- Aim for a 3–5 second analysis response by running plans together. Measure actual latency and document provider limits.
 
 ### Build order
 
@@ -109,6 +115,7 @@ Include tests for a builder-only claim, a quote absent from the source, a shared
 
 - [ ] Exact client quotes can be traced to the source. Builder statements and invented quotes never become Confirmed.
 - [ ] Three provider calls run concurrently when configured. Demo fallback is visibly identified when used.
+- [ ] The client link works without login, and the builder and client links open their respective views.
 - [ ] The bakery example surfaces a meaningful difference and at least one shared assumption. No more than seven questions reach the client.
 - [ ] Review edits and client answers survive refresh with persistent storage. Only an explicit client approval locks the version.
 - [ ] Adding online payment creates v2 with a visible diff and manual effort note. The approved v1 snapshot stays unchanged.
@@ -141,6 +148,8 @@ Deliver a reproducible deployment, documented test evidence and a rehearsed thre
 - Prepare ten sample requests covering messy chats, vague deadlines, missing content, conflicting interpretations and shared assumptions. Write expected gaps before running the app. Compare with a single-prompt baseline when provider access permits.
 - Test the bakery flow on desktop and phone, including quote accuracy, decide-later answers, meaning checks, read-only approval, export, deletion and the payment change in v2.
 - Collect feedback from student developers or freelancers with permission. Record completion time, effort-label feedback and meaning-check use. Separate measured results from targets.
+- Aim to collect feedback from 5–8 freelancers, student developers or small teams. Ask about past scope mismatches, missing details, rework time and current approval habits.
+- Compare manually listed gaps against a single-prompt baseline on all ten requests when available. Track false confirmations, phone completion time, simpler-option choices and mistakes caught by the meaning check.
 - Prepare a three-minute script and a fallback recording or screenshots. Document known limits, privacy and accessibility observations, and any remaining defects.
 
 ### Test plan
@@ -159,6 +168,7 @@ Prepare ten fixtures before evaluation. Include a bakery chat, a portfolio reque
 - [ ] The live URL opens and a fresh session can complete the persisted approval flow.
 - [ ] A teammate can follow the README from a fresh checkout using their own configuration.
 - [ ] Ten cases have documented expected gaps and observed results, including false confirmations and baseline comparisons where available.
+- [ ] Report results against the PDF targets of zero false confirmations, under two minutes for client completion and at least one mistake caught by the meaning check. Record analysis latency and effort-label choices.
 - [ ] A phone walkthrough and keyboard check are recorded. Unresolved defects have clear reproduction steps.
 - [ ] The demo shows paste, three plans, exact evidence, client approval, export and the v2 change within three minutes.
 - [ ] The PR includes the live URL, test report, demo script and known limitations.
