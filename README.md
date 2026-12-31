@@ -61,7 +61,7 @@ Each person owns four issues. The numbers below link to the GitHub issues. Full 
 
 | Owner | Steps |
 | --- | --- |
-| Person 1 · Interface | [1. Request entry](../../issues/1) · [4. Builder review](../../issues/4) · [7. Client approval](../../issues/7) · [10. Summary and versions](../../issues/10) |
+| Person 1 · Interface | [1. Landing page and request entry](../../issues/1) · [4. Builder review](../../issues/4) · [7. Client approval](../../issues/7) · [10. Summary and versions](../../issues/10) |
 | Person 2 · Core and server | [2. Evidence checks](../../issues/2) · [5. Three Builders Test](../../issues/5) · [8. Persistence](../../issues/8) · [11. Changes and exports](../../issues/11) |
 | Person 3 · Quality and delivery | [3. Test fixtures](../../issues/3) · [6. Automated checks](../../issues/6) · [9. Deployment setup](../../issues/9) · [12. Release validation](../../issues/12) |
 
@@ -73,6 +73,10 @@ Each person owns four issues. The numbers below link to the GitHub issues. Full 
 4. Connect the summary and version changes in issues 10 and 11. Finish the live walkthrough and demo in issue 12.
 
 Work can begin with example data before dependent routes land. Follow each issue's dependency notes for final integration. Assign GitHub owners once team access and usernames are available.
+
+## Frontend quality goal
+
+The landing page should explain BriefReady immediately, offer a working demo and lead directly into the workspace. Use one visual system across landing, review, client approval and summary screens. Check mobile layouts, keyboard use, contrast and reduced-motion preferences before release.
 
 ## Round 2 definition of done
 

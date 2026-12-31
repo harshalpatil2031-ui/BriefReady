@@ -6,19 +6,30 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 
 ---
 
-## 1. [Person 1] Build the app shell and request entry
+## 1. [Person 1] Build the landing page, app shell and request entry
 
 - **Owner** Person 1
 - **Depends on** Nothing
 - **Branch** feat/request-entry
 
 ### Deliverables
+- Design a memorable BriefReady landing page with a clear headline, short value proposition, and primary Start a brief action. Add a secondary Try bakery demo action that opens a working sample flow.
+- Show the product journey in a visual preview: messy request, checked evidence, client choices and approved scope. Include a concise How it works section and the main benefits. Use fictional sample content and avoid invented metrics or testimonials.
+- Establish a consistent visual system for the landing page and workspace. Define typography, colors, spacing, buttons, cards, status labels and icons. Create a distinct brand mark and use subtle motion where it helps comprehension.
 - Initialize the Next.js and TypeScript interface with Tailwind CSS and shadcn/ui. Establish navigation, typography and responsive spacing.
 - Add a request form for a paragraph or full chat, a fictional bakery sample and a notice before text is sent to an AI provider.
 - Create loading, empty and failure states. Preserve pasted text on failure.
 - Connect the form to the API contract agreed with Person 2 in issue 2.
 
+### Landing page build order
+1. Sketch the desktop and mobile layouts. Put the headline, product preview and primary action near the top.
+2. Build the navigation, hero, product preview and How it works section. Route both calls to action to real screens.
+3. Apply the visual system to the request form and shared components. Check reduced-motion preferences and keyboard navigation.
+
 ### Done when
+- [ ] The landing page explains the product at a glance and both calls to action work.
+- [ ] Desktop and mobile layouts have no clipped content or horizontal overflow. Navigation and controls work with a keyboard.
+- [ ] Visual preview, colors and typography carry through to the workspace. Motion respects reduced-motion preferences.
 - [ ] A user can paste or load the sample and start analysis.
 - [ ] Empty input cannot be submitted. Failed requests offer retry without losing text.
 - [ ] Phone and desktop layouts work with labeled controls and keyboard focus.
@@ -73,6 +84,7 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 - **Branch** feat/builder-review
 
 ### Deliverables
+- Carry the landing page's visual system into the review workspace. Use clear hierarchy, responsive panels and consistent status components.
 - Display three proposed plans, their differences and all four evidence labels.
 - Make exact client quotes expandable beside confirmed points. Show vague-word warnings and shared assumptions.
 - Let the builder edit, remove, reorder and preselect up to seven questions. Show Fastest, Standard and Adds time/cost choices.
@@ -83,6 +95,7 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 - [ ] Question edits and selections appear in outgoing review data.
 - [ ] Assumptions and unselected options are clear.
 - [ ] Keyboard and narrow-screen walkthroughs pass.
+- [ ] Review actions and status labels are easy to scan without relying on color alone.
 
 ---
 
@@ -132,6 +145,7 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 - **Branch** feat/client-approval
 
 ### Deliverables
+- Use large tap targets, readable text and a clear progress indicator for the mobile client flow. Keep the client page visually consistent with the rest of BriefReady.
 - Build a phone-friendly client page that opens from a shared link without login.
 - Show explanations beside exact client words. Add tap choices, Not sure / Decide later and "That's not what I meant."
 - Capture a typed name and explicit approval. Explain that approval records the shared scope.
@@ -191,6 +205,7 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 - **Branch** feat/summary-version-view
 
 ### Deliverables
+- Design a polished read-only summary with clear section hierarchy. On phones, stack the version comparison with explicit version and change labels.
 - Show Confirmed Scope, Not Included in v1, Open Decisions, Who Provides What and What Done Looks Like.
 - Add Markdown download and Copy WhatsApp Summary actions connected to the saved version.
 - Build a change request form and side-by-side v1/v2 view. Show additions, removals, status and the builder's manual time/cost note.
@@ -231,6 +246,7 @@ Twelve steps, four per person. Issue numbers match GitHub. Each step has an owne
 - **Branch** chore/release-validation
 
 ### Deliverables
+- Check the landing page, calls to action and workspace at desktop and phone widths. Verify keyboard navigation, readable contrast and reduced-motion behavior. Share screenshots of visual defects with Person 1.
 - Run the ten-request evaluation and compare with a single-prompt baseline when available. Record gaps, false confirmations, latency and limitations.
 - Test the deployed bakery flow on desktop and phone, including keyboard use, meaning checks, deletion, exports and the payment change.
 - Time client completion against the two-minute target. Record effort choices and whether the meaning check catches a mistake.
