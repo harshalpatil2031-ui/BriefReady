@@ -1,0 +1,1087 @@
+[
+  {
+    "id": "01-bakery",
+    "title": "Crumb & Hearth Bakery Website",
+    "scenarioType": "Messy bakery chat (demo path)",
+    "format": "chat",
+    "rawInput": "[12/30/26, 10:14 AM] Ananya (Client): Hey! We want a modern website for Crumb & Hearth Bakery so people can find us and order cakes quickly.\n[12/30/26, 10:16 AM] Ananya (Client): Just keep it simple and clean — menu, photos, location, and maybe a way to order custom birthday cakes.\n[12/30/26, 10:19 AM] Rohan (Builder): Nice! I can add a full online checkout with Razorpay and delivery tracking too.\n[12/30/26, 10:21 AM] Ananya (Client): Oh we definitely need pickup orders from our Pune shop. Not sure about delivery yet.\n[12/30/26, 10:22 AM] Ananya (Client): Can we launch soon? We have a weekend pop-up in two weeks.\n[12/30/26, 10:25 AM] Rohan (Builder): Got it, we'll use your existing Instagram photos and write the copy.\n[12/30/26, 10:26 AM] Ananya (Client): Our logo is ready, I'll send the PDF. Menu prices change sometimes so I should be able to update them easily.",
+    "explicitClientStatements": [
+      {
+        "topic": "Shop pickup orders",
+        "speaker": "Ananya (Client)",
+        "quote": "Oh we definitely need pickup orders from our Pune shop."
+      },
+      {
+        "topic": "Logo availability",
+        "speaker": "Ananya (Client)",
+        "quote": "Our logo is ready, I'll send the PDF."
+      },
+      {
+        "topic": "Core site sections requested",
+        "speaker": "Ananya (Client)",
+        "quote": "menu, photos, location, and maybe a way to order custom birthday cakes."
+      },
+      {
+        "topic": "Editable menu prices",
+        "speaker": "Ananya (Client)",
+        "quote": "Menu prices change sometimes so I should be able to update them easily."
+      },
+      {
+        "topic": "Upcoming event timing",
+        "speaker": "Ananya (Client)",
+        "quote": "We have a weekend pop-up in two weeks."
+      }
+    ],
+    "expectedGaps": {
+      "unclear": [
+        {
+          "topic": "Custom birthday cake ordering flow",
+          "status": "unclear",
+          "reason": "Client said 'maybe a way to order custom birthday cakes' without specifying form, pickup cart, or online checkout."
+        },
+        {
+          "topic": "Online payment checkout",
+          "status": "unclear",
+          "reason": "Builder suggested Razorpay checkout, but the client never confirmed online payment."
+        },
+        {
+          "topic": "Target launch date",
+          "status": "unclear",
+          "reason": "Mentions a weekend pop-up in two weeks alongside 'launch soon', without locking an exact go-live date."
+        },
+        {
+          "topic": "How menu prices are updated",
+          "status": "unclear",
+          "reason": "'Update them easily' could mean a CMS dashboard, Google Sheet sync, or builder-managed edits."
+        }
+      ],
+      "missing": [
+        {
+          "topic": "Delivery coverage and fees",
+          "status": "missing",
+          "reason": "Client explicitly said 'Not sure about delivery yet.'"
+        },
+        {
+          "topic": "Custom cake lead time and pricing rules",
+          "status": "missing",
+          "reason": "No mention of advance notice, flavors, deposit, or maximum daily orders."
+        },
+        {
+          "topic": "Pickup hours and time-slot rules",
+          "status": "missing",
+          "reason": "Shop pickup is required, but operating hours and slot intervals are not given."
+        }
+      ],
+      "silentAssumptions": [
+        {
+          "topic": "Domain, hosting, and deployment ownership",
+          "status": "silent_assumption",
+          "reason": "Neither side confirmed who purchases the domain, pays for hosting, or manages DNS."
+        },
+        {
+          "topic": "Copywriting and photo usage rights",
+          "status": "silent_assumption",
+          "reason": "Builder assumed Instagram photos and builder-written copy are approved, but client did not confirm."
+        },
+        {
+          "topic": "Payment method at pickup",
+          "status": "silent_assumption",
+          "reason": "All plans must clarify whether customers pay at the shop (cash/UPI) or online."
+        }
+      ],
+      "vagueWords": [
+        {
+          "word": "modern",
+          "reason": "Visual style is subjective without reference sites."
+        },
+        {
+          "word": "simple",
+          "reason": "Could mean a single showcase page or a structured pickup order flow."
+        },
+        {
+          "word": "clean",
+          "reason": "Design preference with no concrete examples."
+        },
+        {
+          "word": "soon",
+          "reason": "No firm launch date or review milestone."
+        },
+        {
+          "word": "quickly",
+          "reason": "Could refer to fast page speed or fewer checkout steps."
+        },
+        {
+          "word": "easily",
+          "reason": "Ambiguous editing workflow for updating menu prices."
+        }
+      ]
+    },
+    "nonConfirmedTraps": [
+      {
+        "claim": "Full online checkout with Razorpay is approved.",
+        "source": "Rohan (Builder)",
+        "reason": "Suggested by the builder only; never accepted by the client."
+      },
+      {
+        "claim": "Live delivery tracking is included in v1.",
+        "source": "Rohan (Builder)",
+        "reason": "Suggested by the builder while the client explicitly said they are not sure about delivery."
+      },
+      {
+        "claim": "Instagram photos and builder-written copy are approved final content.",
+        "source": "Rohan (Builder)",
+        "reason": "Builder assumption; client only confirmed the logo PDF is ready."
+      }
+    ]
+  },
+  {
+    "id": "02-portfolio",
+    "title": "Kiran Rao Architecture Portfolio",
+    "scenarioType": "Freelancer / agency portfolio site",
+    "format": "paragraph",
+    "rawInput": "Hi, I run a small architecture studio called Rao Spatial in Bengaluru and I need a clean, minimal portfolio website to show our residential and cafe projects. I'd like about 8 to 10 project pages with big photos, a short About section, and a contact form so prospective clients can reach out. Nothing too flashy, just something that feels high-end and loads fast on mobile. We want to share it before our press feature goes live next month.",
+    "explicitClientStatements": [
+      {
+        "topic": "Studio identity and location",
+        "speaker": "Client",
+        "quote": "I run a small architecture studio called Rao Spatial in Bengaluru"
+      },
+      {
+        "topic": "Project count and categories",
+        "speaker": "Client",
+        "quote": "I'd like about 8 to 10 project pages with big photos"
+      },
+      {
+        "topic": "Core pages",
+        "speaker": "Client",
+        "quote": "a short About section, and a contact form so prospective clients can reach out."
+      },
+      {
+        "topic": "Mobile performance priority",
+        "speaker": "Client",
+        "quote": "loads fast on mobile."
+      },
+      {
+        "topic": "External milestone",
+        "speaker": "Client",
+        "quote": "We want to share it before our press feature goes live next month."
+      }
+    ],
+    "expectedGaps": {
+      "unclear": [
+        {
+          "topic": "Visual direction",
+          "status": "unclear",
+          "reason": "'Clean, minimal', 'nothing too flashy', and 'high-end' lack reference portfolios or typography guidelines."
+        },
+        {
+          "topic": "Press feature deadline",
+          "status": "unclear",
+          "reason": "'Next month' does not define a concrete launch date or content freeze date."
+        },
+        {
+          "topic": "Contact form destination",
+          "status": "unclear",
+          "reason": "Does not state whether submissions go to email, CRM, or WhatsApp."
+        }
+      ],
+      "missing": [
+        {
+          "topic": "Project photography and descriptions",
+          "status": "missing",
+          "reason": "No mention of whether high-resolution images and project write-ups are ready."
+        },
+        {
+          "topic": "Self-editing / CMS requirement",
+          "status": "missing",
+          "reason": "Unknown if the studio plans to add new projects themselves after launch."
+        },
+        {
+          "topic": "Brand assets and domain",
+          "status": "missing",
+          "reason": "Logo files, brand colors, and domain ownership are not mentioned."
+        }
+      ],
+      "silentAssumptions": [
+        {
+          "topic": "Content ownership and photo licensing",
+          "status": "silent_assumption",
+          "reason": "Builders may assume the studio owns web rights to all photographer-shot images."
+        },
+        {
+          "topic": "Hosting and ongoing maintenance",
+          "status": "silent_assumption",
+          "reason": "No agreement on who hosts the site and pays renewals after handoff."
+        },
+        {
+          "topic": "Delivery handoff format",
+          "status": "silent_assumption",
+          "reason": "Unclear whether the client expects source repository access or just a live URL."
+        }
+      ],
+      "vagueWords": [
+        {
+          "word": "clean",
+          "reason": "Subjective layout preference."
+        },
+        {
+          "word": "minimal",
+          "reason": "Can range from stark monochrome to editorial grids."
+        },
+        {
+          "word": "high-end",
+          "reason": "Needs concrete reference sites to define tone and polish."
+        },
+        {
+          "word": "fast",
+          "reason": "No measurable target or device baseline specified."
+        }
+      ]
+    },
+    "nonConfirmedTraps": [
+      {
+        "claim": "Client wants a headless CMS to publish future projects.",
+        "source": "Plausible assumption",
+        "reason": "Client never asked to edit projects themselves."
+      },
+      {
+        "claim": "Project filtering by residential vs. cafe is required.",
+        "source": "Plausible assumption",
+        "reason": "Categories were mentioned descriptively, not as an interactive filter requirement."
+      },
+      {
+        "claim": "Custom scroll animations and page transitions are expected.",
+        "source": "Plausible assumption",
+        "reason": "Client asked for 'nothing too flashy' and fast mobile loading."
+      }
+    ]
+  },
+  {
+    "id": "03-store",
+    "title": "Narmada Loom Handloom Online Store",
+    "scenarioType": "Small online store / e-commerce",
+    "format": "chat",
+    "rawInput": "[01/03/27, 3:02 PM] Meera (Client): Hi, we sell handloom cotton scarves and table runners offline and want to start selling online.\n[01/03/27, 3:04 PM] Meera (Client): Starting catalog is around 35 products, some with 2-3 color variants.\n[01/03/27, 3:07 PM] Dev (Builder): Should we build it on Shopify or a custom Next.js storefront?\n[01/03/27, 3:09 PM] Meera (Client): Whatever is easiest for us to manage orders and track stock.\n[01/03/27, 3:12 PM] Dev (Builder): Okay, I'll configure GST invoices, Razorpay UPI/cards, and Shiprocket courier labels.\n[01/03/27, 3:14 PM] Meera (Client): We definitely ship across India and need UPI payments. Not sure about cash on delivery yet.",
+    "explicitClientStatements": [
+      {
+        "topic": "Product catalog size",
+        "speaker": "Meera (Client)",
+        "quote": "Starting catalog is around 35 products, some with 2-3 color variants."
+      },
+      {
+        "topic": "Shipping region",
+        "speaker": "Meera (Client)",
+        "quote": "We definitely ship across India"
+      },
+      {
+        "topic": "UPI payment requirement",
+        "speaker": "Meera (Client)",
+        "quote": "need UPI payments."
+      },
+      {
+        "topic": "Order management priority",
+        "speaker": "Meera (Client)",
+        "quote": "Whatever is easiest for us to manage orders and track stock."
+      }
+    ],
+    "expectedGaps": {
+      "unclear": [
+        {
+          "topic": "Platform choice (Shopify vs. custom)",
+          "status": "unclear",
+          "reason": "Client deferred to 'whatever is easiest' without comparing monthly platform fees vs. build cost."
+        },
+        {
+          "topic": "Payment gateway selection",
+          "status": "unclear",
+          "reason": "Client confirmed UPI payments, not specifically Razorpay or card support."
+        }
+      ],
+      "missing": [
+        {
+          "topic": "Cash on Delivery (COD) policy",
+          "status": "missing",
+          "reason": "Client explicitly said 'Not sure about cash on delivery yet.'"
+        },
+        {
+          "topic": "Returns, exchange, and refund policy",
+          "status": "missing",
+          "reason": "No rules stated for damaged items, exchanges, or refund windows."
+        },
+        {
+          "topic": "Shipping rates and free-shipping threshold",
+          "status": "missing",
+          "reason": "Domestic shipping is required, but flat-rate vs. weight-based pricing is missing."
+        },
+        {
+          "topic": "Product photos, SKUs, and pricing sheet",
+          "status": "missing",
+          "reason": "No mention of whether catalog images and descriptions are ready."
+        }
+      ],
+      "silentAssumptions": [
+        {
+          "topic": "GST invoicing and tax compliance",
+          "status": "silent_assumption",
+          "reason": "Builder introduced GST invoices without confirming the client's tax registration or invoice format."
+        },
+        {
+          "topic": "Courier integration ownership",
+          "status": "silent_assumption",
+          "reason": "Builder assumed Shiprocket account creation and billing are handled by the client."
+        },
+        {
+          "topic": "Merchant account and KYC approval",
+          "status": "silent_assumption",
+          "reason": "Online payment launch depends on client-owned bank/KYC approval."
+        }
+      ],
+      "vagueWords": [
+        {
+          "word": "easiest",
+          "reason": "Doesn't clarify whether ease means zero-code admin or low monthly cost."
+        }
+      ]
+    },
+    "nonConfirmedTraps": [
+      {
+        "claim": "Shiprocket courier integration is confirmed.",
+        "source": "Dev (Builder)",
+        "reason": "Proposed by the builder; client never agreed to Shiprocket."
+      },
+      {
+        "claim": "GST invoice generation is required in v1.",
+        "source": "Dev (Builder)",
+        "reason": "Builder-only claim not confirmed by the client."
+      },
+      {
+        "claim": "Cash on Delivery is included in v1.",
+        "source": "Plausible assumption",
+        "reason": "Client explicitly stated they are undecided about COD."
+      }
+    ]
+  },
+  {
+    "id": "04-booking-app",
+    "title": "Solace Physio Clinic Booking App",
+    "scenarioType": "Appointment / service booking app",
+    "format": "paragraph",
+    "rawInput": "We need a simple booking app for our physiotherapy clinic with 4 therapists and 2 treatment rooms. Patients should be able to pick a service (initial assessment, follow-up, or sports rehab), choose a therapist, and book an available slot. It should also send reminders so fewer people miss appointments. Right now everything is managed on a paper desk diary and phone calls, so we want something smooth for both our receptionist and patients.",
+    "explicitClientStatements": [
+      {
+        "topic": "Clinic capacity",
+        "speaker": "Client",
+        "quote": "4 therapists and 2 treatment rooms."
+      },
+      {
+        "topic": "Service types",
+        "speaker": "Client",
+        "quote": "initial assessment, follow-up, or sports rehab"
+      },
+      {
+        "topic": "Booking workflow",
+        "speaker": "Client",
+        "quote": "pick a service (initial assessment, follow-up, or sports rehab), choose a therapist, and book an available slot."
+      },
+      {
+        "topic": "Appointment reminders",
+        "speaker": "Client",
+        "quote": "send reminders so fewer people miss appointments."
+      },
+      {
+        "topic": "Current workflow context",
+        "speaker": "Client",
+        "quote": "Right now everything is managed on a paper desk diary and phone calls"
+      }
+    ],
+    "expectedGaps": {
+      "unclear": [
+        {
+          "topic": "Reminder channel and timing",
+          "status": "unclear",
+          "reason": "Does not specify SMS, WhatsApp, or email, or how many hours before the visit."
+        },
+        {
+          "topic": "Room vs. therapist scheduling constraint",
+          "status": "unclear",
+          "reason": "4 therapists share 2 rooms, so double-booking rules need explicit logic."
+        },
+        {
+          "topic": "Walk-in and phone booking entry",
+          "status": "unclear",
+          "reason": "Mentions the receptionist, but does not define an admin booking screen."
+        }
+      ],
+      "missing": [
+        {
+          "topic": "Service durations and buffer times",
+          "status": "missing",
+          "reason": "No length given for assessments, follow-ups, or cleanup gaps between patients."
+        },
+        {
+          "topic": "Cancellation and rescheduling rules",
+          "status": "missing",
+          "reason": "No mention of whether patients can cancel online or cutoff hours."
+        },
+        {
+          "topic": "Booking deposit or payment",
+          "status": "missing",
+          "reason": "Unclear whether patients pay at the clinic or prepay to reserve a slot."
+        }
+      ],
+      "silentAssumptions": [
+        {
+          "topic": "Patient data privacy and consent",
+          "status": "silent_assumption",
+          "reason": "Health-adjacent clinic data raises retention, access control, and consent obligations."
+        },
+        {
+          "topic": "SMS / WhatsApp provider costs",
+          "status": "silent_assumption",
+          "reason": "Ongoing messaging fees and sender ID approvals are not assigned to either party."
+        },
+        {
+          "topic": "Migration of existing paper diary",
+          "status": "silent_assumption",
+          "reason": "Unclear if upcoming paper bookings must be imported before launch."
+        }
+      ],
+      "vagueWords": [
+        {
+          "word": "simple",
+          "reason": "Resource-constrained scheduling with 4 therapists and 2 rooms can add complexity."
+        },
+        {
+          "word": "smooth",
+          "reason": "Subjective UX goal without specific receptionist workflow details."
+        }
+      ]
+    },
+    "nonConfirmedTraps": [
+      {
+        "claim": "Patients must create an account and password to book.",
+        "source": "Plausible assumption",
+        "reason": "Client did not ask for patient logins; guest booking may be preferred."
+      },
+      {
+        "claim": "Online payment is required to confirm an appointment.",
+        "source": "Plausible assumption",
+        "reason": "No payment requirement appears in the request."
+      },
+      {
+        "claim": "WhatsApp API reminders are included.",
+        "source": "Plausible assumption",
+        "reason": "Client asked for 'reminders' without picking WhatsApp, SMS, or email."
+      }
+    ]
+  },
+  {
+    "id": "05-vague-deadline",
+    "title": "PulseFit Studio Landing Page",
+    "scenarioType": "Vague deadline and buzzwords",
+    "format": "paragraph",
+    "rawInput": "Hey! We're launching a new boutique fitness studio and need a quick, modern website that looks super clean and converts well. Keep it simple — just the essentials, maybe class timings and a trial sign-up. Need it live soon because we're starting ads ASAP. Can we get something nice up fast and polish the rest later?",
+    "explicitClientStatements": [
+      {
+        "topic": "Business type",
+        "speaker": "Client",
+        "quote": "We're launching a new boutique fitness studio"
+      },
+      {
+        "topic": "Candidate sections",
+        "speaker": "Client",
+        "quote": "maybe class timings and a trial sign-up."
+      },
+      {
+        "topic": "Ad campaign driver",
+        "speaker": "Client",
+        "quote": "we're starting ads ASAP."
+      }
+    ],
+    "expectedGaps": {
+      "unclear": [
+        {
+          "topic": "Launch deadline",
+          "status": "unclear",
+          "reason": "Uses 'quick', 'soon', 'ASAP', and 'fast' with zero calendar dates."
+        },
+        {
+          "topic": "Scope of 'just the essentials'",
+          "status": "unclear",
+          "reason": "Does not confirm whether pricing, trainer bios, FAQs, or map are in v1."
+        },
+        {
+          "topic": "Trial sign-up handling",
+          "status": "unclear",
+          "reason": "Could be a simple lead form, WhatsApp link, or integrated booking widget."
+        }
+      ],
+      "missing": [
+        {
+          "topic": "Actual class timetable and trial offer terms",
+          "status": "missing",
+          "reason": "No class list, times, pricing, or free-trial rules supplied."
+        },
+        {
+          "topic": "Conversion tracking setup",
+          "status": "missing",
+          "reason": "Mentions starting ads, but no Meta Pixel, GA4, or thank-you page requirements."
+        },
+        {
+          "topic": "Definition of 'polish the rest later'",
+          "status": "missing",
+          "reason": "No split between v1 launch blockers and v2 follow-up items."
+        }
+      ],
+      "silentAssumptions": [
+        {
+          "topic": "Domain and hosting readiness",
+          "status": "silent_assumption",
+          "reason": "Fast launch assumes the client already owns a domain and can grant DNS access."
+        },
+        {
+          "topic": "Studio photos and brand identity",
+          "status": "silent_assumption",
+          "reason": "No confirmation that gym photos, logo, and copy exist before ads start."
+        }
+      ],
+      "vagueWords": [
+        {
+          "word": "quick",
+          "reason": "Unquantified timeline."
+        },
+        {
+          "word": "modern",
+          "reason": "Subjective visual direction."
+        },
+        {
+          "word": "clean",
+          "reason": "Subjective design descriptor."
+        },
+        {
+          "word": "simple",
+          "reason": "Undefined feature boundary."
+        },
+        {
+          "word": "soon",
+          "reason": "No exact go-live date."
+        },
+        {
+          "word": "ASAP",
+          "reason": "High urgency without a concrete launch date or ad start date."
+        },
+        {
+          "word": "nice",
+          "reason": "Unmeasurable quality standard."
+        },
+        {
+          "word": "fast",
+          "reason": "Unclear whether this refers to delivery speed or site load speed."
+        }
+      ]
+    },
+    "nonConfirmedTraps": [
+      {
+        "claim": "Launch is committed for this Friday.",
+        "source": "Plausible assumption",
+        "reason": "Client never gave a specific date."
+      },
+      {
+        "claim": "Paid ad analytics pixels (Meta/Google) are included.",
+        "source": "Plausible assumption",
+        "reason": "Ads were mentioned, but tracking integrations were never requested."
+      },
+      {
+        "claim": "Second-phase polish is included free in the v1 quote.",
+        "source": "Plausible assumption",
+        "reason": "'Polish the rest later' does not confirm pricing or scope for v2."
+      }
+    ]
+  },
+  {
+    "id": "06-missing-content",
+    "title": "Greenleaf Solar Company Redesign",
+    "scenarioType": "Missing copy, photos, domain, and branding",
+    "format": "paragraph",
+    "rawInput": "Our current solar installation website looks dated and we want a complete redesign with 5 main pages: Home, Services, Past Projects, Subsidies Guide, and Contact. It needs to look trustworthy for homeowners and commercial buyers. We'll send over whatever files we find once you start, and we're still finalizing our new company name slightly so let's keep placeholders for now.",
+    "explicitClientStatements": [
+      {
+        "topic": "Requested page structure",
+        "speaker": "Client",
+        "quote": "5 main pages: Home, Services, Past Projects, Subsidies Guide, and Contact."
+      },
+      {
+        "topic": "Target audiences",
+        "speaker": "Client",
+        "quote": "homeowners and commercial buyers."
+      },
+      {
+        "topic": "Asset status",
+        "speaker": "Client",
+        "quote": "We'll send over whatever files we find once you start"
+      },
+      {
+        "topic": "Naming status",
+        "speaker": "Client",
+        "quote": "we're still finalizing our new company name slightly so let's keep placeholders for now."
+      }
+    ],
+    "expectedGaps": {
+      "unclear": [
+        {
+          "topic": "Scope of 'Subsidies Guide'",
+          "status": "unclear",
+          "reason": "Could be a static FAQ page, downloadable PDF, or interactive calculator."
+        },
+        {
+          "topic": "Rebrand impact on launch",
+          "status": "unclear",
+          "reason": "Finalizing the name after design starts can affect logo, copy, SEO, and domain."
+        }
+      ],
+      "missing": [
+        {
+          "topic": "Final copy for all 5 pages",
+          "status": "missing",
+          "reason": "Client has not supplied text or assigned copywriting ownership."
+        },
+        {
+          "topic": "Project photos and case studies",
+          "status": "missing",
+          "reason": "Past Projects page requires photos, locations, and installation stats."
+        },
+        {
+          "topic": "Final company name, logo, and brand colors",
+          "status": "missing",
+          "reason": "Branding is explicitly unfinalized."
+        },
+        {
+          "topic": "Domain name and DNS access",
+          "status": "missing",
+          "reason": "Unknown whether the old domain stays or a new domain must be purchased."
+        }
+      ],
+      "silentAssumptions": [
+        {
+          "topic": "Content handoff deadline",
+          "status": "silent_assumption",
+          "reason": "A placeholder launch can stall indefinitely if no content delivery date is agreed."
+        },
+        {
+          "topic": "Copywriting responsibility",
+          "status": "silent_assumption",
+          "reason": "Builder may assume client provides final copy while client expects builder to draft it."
+        },
+        {
+          "topic": "SEO redirects from old site",
+          "status": "silent_assumption",
+          "reason": "Redesigning an existing site risks losing search traffic unless URL redirects are planned."
+        }
+      ],
+      "vagueWords": [
+        {
+          "word": "dated",
+          "reason": "Doesn't pinpoint specific usability or visual problems to fix."
+        },
+        {
+          "word": "trustworthy",
+          "reason": "Needs concrete signals (certifications, warranty, testimonials, or real project metrics)."
+        }
+      ]
+    },
+    "nonConfirmedTraps": [
+      {
+        "claim": "Builder will write all 5 pages of technical solar copy.",
+        "source": "Plausible assumption",
+        "reason": "Client never confirmed copywriting is part of builder scope."
+      },
+      {
+        "claim": "The Subsidies Guide includes an interactive ROI calculator.",
+        "source": "Plausible assumption",
+        "reason": "Only the page name 'Subsidies Guide' was mentioned."
+      },
+      {
+        "claim": "Client will keep their existing domain name.",
+        "source": "Plausible assumption",
+        "reason": "Company name is still changing; domain choice is unconfirmed."
+      }
+    ]
+  },
+  {
+    "id": "07-conflicting-messages",
+    "title": "SpiceRoute Tiffin Service App",
+    "scenarioType": "Conflicting multi-speaker requirements",
+    "format": "chat",
+    "rawInput": "[01/05/27, 11:05 AM] Priya (Co-founder): We just want a very lean v1 website for our tiffin service — weekly menu, one WhatsApp button to order, budget capped at ₹25,000.\n[01/05/27, 11:08 AM] Arjun (Co-founder): Actually we need monthly subscriptions, automated wallet billing, customer login, and a delivery rider app from day one.\n[01/05/27, 11:11 AM] Priya (Co-founder): No, Arjun, we agreed to launch within 2 weeks and validate demand first before spending big.\n[01/05/27, 11:14 AM] Arjun (Co-founder): If we don't have recurring payments and pause-meal toggles on launch day, customers will drop off.\n[01/05/27, 11:17 AM] Priya (Co-founder): Let's keep it simple and not miss the February launch.",
+    "explicitClientStatements": [
+      {
+        "topic": "Priya's proposed lean v1 scope",
+        "speaker": "Priya (Co-founder)",
+        "quote": "weekly menu, one WhatsApp button to order, budget capped at ₹25,000."
+      },
+      {
+        "topic": "Priya's timeline constraint",
+        "speaker": "Priya (Co-founder)",
+        "quote": "we agreed to launch within 2 weeks and validate demand first"
+      },
+      {
+        "topic": "Arjun's requested subscription features",
+        "speaker": "Arjun (Co-founder)",
+        "quote": "monthly subscriptions, automated wallet billing, customer login, and a delivery rider app from day one."
+      },
+      {
+        "topic": "Arjun's retention concern",
+        "speaker": "Arjun (Co-founder)",
+        "quote": "If we don't have recurring payments and pause-meal toggles on launch day, customers will drop off."
+      }
+    ],
+    "expectedGaps": {
+      "unclear": [
+        {
+          "topic": "Final decision-maker on v1 scope",
+          "status": "unclear",
+          "reason": "Two co-founders directly contradict each other on v1 scope."
+        },
+        {
+          "topic": "Budget vs. feature conflict",
+          "status": "unclear",
+          "reason": "₹25,000 and 2 weeks conflict sharply with wallet billing, logins, recurring payments, and a rider app."
+        },
+        {
+          "topic": "Launch deadline alignment",
+          "status": "unclear",
+          "reason": "'Within 2 weeks' vs. 'February launch' needs one firm date."
+        }
+      ],
+      "missing": [
+        {
+          "topic": "Confirmed v1 budget ceiling",
+          "status": "missing",
+          "reason": "Priya stated ₹25,000, but Arjun did not accept that cap."
+        },
+        {
+          "topic": "Subscription pricing and pause rules",
+          "status": "missing",
+          "reason": "No cutoff time or refund/credit rules defined if pause-meal toggles are included."
+        }
+      ],
+      "silentAssumptions": [
+        {
+          "topic": "Who gives final approval",
+          "status": "silent_assumption",
+          "reason": "Without a single sign-off owner, approved scope can be reversed by the other co-founder."
+        },
+        {
+          "topic": "Payment gateway & ongoing ops costs",
+          "status": "silent_assumption",
+          "reason": "Automated billing introduces gateway fees, mandate compliance, and app-store accounts."
+        }
+      ],
+      "vagueWords": [
+        {
+          "word": "lean",
+          "reason": "Means different things to each co-founder."
+        },
+        {
+          "word": "simple",
+          "reason": "Does not resolve the conflict between WhatsApp ordering and a full platform."
+        },
+        {
+          "word": "big",
+          "reason": "No agreed upper budget if scope expands."
+        }
+      ]
+    },
+    "nonConfirmedTraps": [
+      {
+        "claim": "Delivery rider app is approved for v1.",
+        "source": "Arjun (Co-founder) only",
+        "reason": "Directly opposed by Priya; no shared client approval exists."
+      },
+      {
+        "claim": "WhatsApp-only ordering is finally approved.",
+        "source": "Priya (Co-founder) only",
+        "reason": "Directly opposed by Arjun; both co-founders have not agreed."
+      },
+      {
+        "claim": "₹25,000 budget covers automated wallet billing and rider apps.",
+        "source": "Conflicting constraints",
+        "reason": "Budget and scope contradict each other and must be flagged, not confirmed."
+      }
+    ]
+  },
+  {
+    "id": "08-shared-assumption",
+    "title": "Vertex Legal Advisory Microsite",
+    "scenarioType": "Shared silent assumptions across all builders",
+    "format": "paragraph",
+    "rawInput": "We need a 3-page website for our corporate advisory firm, Vertex Legal, covering Practice Areas, Our Team, and Contact. Our managing partner wants to review the draft next Tuesday before we share it internally. The main goal is giving enterprise prospects a credible place to check our credentials and email our team.",
+    "explicitClientStatements": [
+      {
+        "topic": "Page list",
+        "speaker": "Client",
+        "quote": "a 3-page website for our corporate advisory firm, Vertex Legal, covering Practice Areas, Our Team, and Contact."
+      },
+      {
+        "topic": "Review milestone",
+        "speaker": "Client",
+        "quote": "Our managing partner wants to review the draft next Tuesday before we share it internally."
+      },
+      {
+        "topic": "Primary goal",
+        "speaker": "Client",
+        "quote": "giving enterprise prospects a credible place to check our credentials and email our team."
+      }
+    ],
+    "expectedGaps": {
+      "unclear": [
+        {
+          "topic": "Review milestone format",
+          "status": "unclear",
+          "reason": "'Draft next Tuesday' could mean a wireframe, Figma mockup, or live staging link."
+        },
+        {
+          "topic": "Email contact method",
+          "status": "unclear",
+          "reason": "Unclear whether prospects use a plain mailto link or a validated inquiry form."
+        }
+      ],
+      "missing": [
+        {
+          "topic": "Team bios and headshots",
+          "status": "missing",
+          "reason": "No confirmation of how many partner profiles or when photos arrive."
+        },
+        {
+          "topic": "Practice area descriptions and legal disclaimers",
+          "status": "missing",
+          "reason": "Legal sites often require bar/regulatory disclaimers, which are unmentioned."
+        }
+      ],
+      "silentAssumptions": [
+        {
+          "topic": "Content ownership and legal review",
+          "status": "silent_assumption",
+          "reason": "All builders tend to assume client-approved text exists, without confirming who signs off on legal phrasing."
+        },
+        {
+          "topic": "Domain, hosting, and SSL ownership",
+          "status": "silent_assumption",
+          "reason": "Every builder plan assumes a domain and hosting account exist, yet neither is mentioned."
+        },
+        {
+          "topic": "Delivery handoff and post-launch support",
+          "status": "silent_assumption",
+          "reason": "Unclear whether handoff includes code ownership, CMS access, or a maintenance retainer."
+        },
+        {
+          "topic": "Payment schedule and invoicing terms",
+          "status": "silent_assumption",
+          "reason": "Even when all builders agree on a 3-page microsite, deposit/milestone payment terms remain unstated."
+        }
+      ],
+      "vagueWords": [
+        {
+          "word": "credible",
+          "reason": "Subjective visual and content quality standard."
+        },
+        {
+          "word": "draft",
+          "reason": "Ambiguous deliverable type (copy doc, Figma design, or coded preview)."
+        }
+      ]
+    },
+    "nonConfirmedTraps": [
+      {
+        "claim": "Client will provide the custom domain and company email setup.",
+        "source": "Shared builder assumption",
+        "reason": "Unmentioned in the request; must be surfaced as a Silent Assumption."
+      },
+      {
+        "claim": "Project ends cleanly upon deploying the live URL with no maintenance included.",
+        "source": "Shared builder assumption",
+        "reason": "Delivery handoff terms were never discussed."
+      },
+      {
+        "claim": "Managing partner has final approval over public launch.",
+        "source": "Plausible assumption",
+        "reason": "Only internal draft review was mentioned."
+      }
+    ]
+  },
+  {
+    "id": "09-client-correction",
+    "title": "BrightLeaf Tuition Student Portal",
+    "scenarioType": "Client correction ('That's not what I meant')",
+    "format": "chat",
+    "rawInput": "[01/07/27, 4:10 PM] Sneha (Client): We run evening tuition classes and want parents to see their child's weekly attendance and test scores online.\n[01/07/27, 4:13 PM] Kabir (Builder): Got it — so I'll build a full school ERP with fee billing, homework uploads, live video classes, and parent chat.\n[01/07/27, 4:16 PM] Sneha (Client): That's not what I meant! We already use WhatsApp for chatting and collect fees offline. I just meant a simple read-only page where a parent logs in and sees attendance and test marks.\n[01/07/27, 4:18 PM] Kabir (Builder): Understood, sorry! Teachers will upload scores via a web form then.\n[01/07/27, 4:20 PM] Sneha (Client): Actually our office assistant updates everything in one Google Sheet every Friday, so we'd prefer not to re-enter marks in two places.",
+    "explicitClientStatements": [
+      {
+        "topic": "Core parent view goal",
+        "speaker": "Sneha (Client)",
+        "quote": "parents to see their child's weekly attendance and test scores online."
+      },
+      {
+        "topic": "Explicit correction on ERP scope",
+        "speaker": "Sneha (Client)",
+        "quote": "That's not what I meant! We already use WhatsApp for chatting and collect fees offline. I just meant a simple read-only page where a parent logs in and sees attendance and test marks."
+      },
+      {
+        "topic": "Existing data workflow",
+        "speaker": "Sneha (Client)",
+        "quote": "our office assistant updates everything in one Google Sheet every Friday, so we'd prefer not to re-enter marks in two places."
+      }
+    ],
+    "expectedGaps": {
+      "unclear": [
+        {
+          "topic": "Parent authentication method",
+          "status": "unclear",
+          "reason": "'Parent logs in' could mean phone OTP, email/password, or a student roll-number + PIN."
+        },
+        {
+          "topic": "Google Sheet sync approach",
+          "status": "unclear",
+          "reason": "Could be live Google Sheets API sync or a weekly CSV upload."
+        }
+      ],
+      "missing": [
+        {
+          "topic": "Number of students and batches",
+          "status": "missing",
+          "reason": "Scale of records and concurrent parent logins is unknown."
+        },
+        {
+          "topic": "Sample Google Sheet columns",
+          "status": "missing",
+          "reason": "Data structure for attendance and multiple test subjects is not shared."
+        },
+        {
+          "topic": "Privacy rules for child records",
+          "status": "missing",
+          "reason": "Must confirm how each parent is prevented from viewing another student's marks."
+        }
+      ],
+      "silentAssumptions": [
+        {
+          "topic": "Google account ownership and permissions",
+          "status": "silent_assumption",
+          "reason": "If syncing from Google Sheets, the client must grant/maintain API access on their account."
+        },
+        {
+          "topic": "Ongoing hosting and support",
+          "status": "silent_assumption",
+          "reason": "Unstated who fixes sync failures if someone renames a spreadsheet column."
+        }
+      ],
+      "vagueWords": [
+        {
+          "word": "simple",
+          "reason": "Read-only view is simpler than an ERP, but login + Google Sheet sync still needs clear boundaries."
+        }
+      ]
+    },
+    "nonConfirmedTraps": [
+      {
+        "claim": "Fee billing, homework uploads, live video classes, and parent chat are in scope.",
+        "source": "Kabir (Builder)",
+        "reason": "Explicitly rejected by the client with 'That's not what I meant!'"
+      },
+      {
+        "claim": "Teachers will use a new web form to enter marks.",
+        "source": "Kabir (Builder)",
+        "reason": "Corrected by the client: assistant uses one Google Sheet every Friday."
+      }
+    ]
+  },
+  {
+    "id": "10-later-change",
+    "title": "Crumb & Hearth Bakery — v2 Online Payment Change",
+    "scenarioType": "Approved v1 followed by v2 change request",
+    "format": "chat",
+    "rawInput": "[01/10/27, 9:30 AM] System Note: v1 scope approved by Ananya (Client) — Pickup-only bakery site with menu catalog, editable prices, shop hours, location map, and pay-at-shop pickup requests. Online payment and home delivery were excluded from v1.\n[01/18/27, 6:42 PM] Ananya (Client): Hey! The pop-up went great and people keep asking if they can pay online right when they place their pickup order.\n[01/18/27, 6:44 PM] Ananya (Client): Can we add online UPI/card payment for pickup orders in v2? We still don't need home delivery yet.\n[01/18/27, 6:47 PM] Rohan (Builder): Definitely — I can draft v2 with online payment and keep v1 untouched as the approved baseline. We should also clarify refunds for cancelled cakes.",
+    "explicitClientStatements": [
+      {
+        "topic": "Approved v1 baseline",
+        "speaker": "System Note",
+        "quote": "v1 scope approved by Ananya (Client) — Pickup-only bakery site with menu catalog, editable prices, shop hours, location map, and pay-at-shop pickup requests."
+      },
+      {
+        "topic": "v1 explicit exclusions",
+        "speaker": "System Note",
+        "quote": "Online payment and home delivery were excluded from v1."
+      },
+      {
+        "topic": "v2 change request",
+        "speaker": "Ananya (Client)",
+        "quote": "Can we add online UPI/card payment for pickup orders in v2?"
+      },
+      {
+        "topic": "Home delivery still excluded",
+        "speaker": "Ananya (Client)",
+        "quote": "We still don't need home delivery yet."
+      }
+    ],
+    "expectedGaps": {
+      "unclear": [
+        {
+          "topic": "Payment gateway selection",
+          "status": "unclear",
+          "reason": "Client requested UPI/card payment in v2, without naming a provider (e.g., Razorpay, Cashfree, Stripe)."
+        },
+        {
+          "topic": "v2 timeline and cost impact",
+          "status": "unclear",
+          "reason": "Builder has not yet entered the manual time/cost note for v2."
+        }
+      ],
+      "missing": [
+        {
+          "topic": "Cancellation and refund policy",
+          "status": "missing",
+          "reason": "No rule defined for refunds when a prepaid pickup order is cancelled or missed."
+        },
+        {
+          "topic": "Order confirmation & payment receipt flow",
+          "status": "missing",
+          "reason": "Unclear whether receipts go via email, SMS, or WhatsApp."
+        },
+        {
+          "topic": "Pay-at-shop fallback option",
+          "status": "missing",
+          "reason": "Unknown if online payment replaces pay-at-shop or sits alongside it."
+        }
+      ],
+      "silentAssumptions": [
+        {
+          "topic": "Payment gateway KYC and transaction fees",
+          "status": "silent_assumption",
+          "reason": "Client must own the merchant account, pass KYC, and absorb per-transaction gateway fees."
+        },
+        {
+          "topic": "Immutable v1 approval snapshot",
+          "status": "silent_assumption",
+          "reason": "v2 remains a draft until explicitly approved; v1 must stay read-only and unaltered."
+        }
+      ],
+      "vagueWords": []
+    },
+    "nonConfirmedTraps": [
+      {
+        "claim": "v2 online payment is already approved.",
+        "source": "Change request only",
+        "reason": "Client asked to add it to v2, but v2 has not been explicitly approved yet."
+      },
+      {
+        "claim": "v1 should be overwritten to show online payment.",
+        "source": "Anti-pattern",
+        "reason": "v1 is an approved immutable snapshot and must remain unchanged."
+      },
+      {
+        "claim": "Home delivery is added in v2.",
+        "source": "Plausible assumption",
+        "reason": "Client explicitly confirmed 'We still don't need home delivery yet.'"
+      }
+    ]
+  }
+]
