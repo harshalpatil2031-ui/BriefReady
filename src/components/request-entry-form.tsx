@@ -31,6 +31,7 @@ import {
 } from "@/lib/sample-bakery";
 import { Button, buttonVariants } from "./ui/button";
 import { saveActiveBrief } from "@/lib/demo-store";
+import { clearLiveSession, saveLiveSession } from "@/lib/brief-session";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Textarea } from "./ui/textarea";
 import { Badge } from "./ui/badge";
@@ -60,6 +61,7 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
   const [result, setResult] = useState<CreateBriefResponse | null>(null);
+  const [liveSessionLink, setLiveSessionLink] = useState<string | null>(null);
 
   const trimmed = rawText.trim();
   const vagueWords = useMemo(() => detectVagueWordsInText(rawText), [rawText]);
@@ -131,6 +133,8 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
             mode: "demo",
             createdAt: new Date().toISOString(),
           };
+          clearLiveSession();
+          setLiveSessionLink(null);
           saveActiveBrief(preview);
           setResult(preview);
         } else {
@@ -159,7 +163,7 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
                 id: "custom-e1",
                 topic: "Pasted client request",
                 summary:
-                  "Demo mode preserves your text verbatim. Connect the Issue 2/5 backend for live quote extraction.",
+                  "Demo mode preserves your text verbatim. Configure Supabase and Gemini in .env.local for live analysis.",
                 status: "unclear",
                 exactQuote: parsed.data.rawText.slice(0, 140),
                 sourceMessageId: "custom-0",
@@ -179,6 +183,8 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
               },
             ],
           };
+          clearLiveSession();
+          setLiveSessionLink(null);
           saveActiveBrief(preview);
           setResult(preview);
         }
@@ -194,9 +200,11 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
 
       if (!response.ok) {
         const message =
-          response.status === 404
-            ? "The live analysis API (/api/briefs) is not connected yet. Your pasted text is safely preserved — you can retry once the backend lands, or open the clearly labeled Demo Mode preview."
-            : `Analysis request failed (HTTP ${response.status}). Your pasted text is safely preserved — please retry or use Demo Mode preview.`;
+          response.status === 503
+            ? "Supabase is not configured yet (missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local). Your pasted text is safely preserved — configure .env.local to save live briefs, or open the Demo Mode preview."
+            : response.status === 404
+              ? "The live analysis API (/api/briefs) was not found. Your pasted text is safely preserved — retry or open the Demo Mode preview."
+              : `Analysis request failed (HTTP ${response.status}). Your pasted text is safely preserved — please retry or use Demo Mode preview.`;
         setRequestError(message);
         return;
       }
@@ -211,6 +219,18 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
       }
 
       saveActiveBrief(validated.data);
+      if (validated.data.builderToken) {
+        saveLiveSession({
+          briefId: validated.data.briefId,
+          builderToken: validated.data.builderToken,
+          clientToken: validated.data.clientToken,
+        });
+        setLiveSessionLink(
+          `/review?id=${encodeURIComponent(validated.data.briefId)}&token=${encodeURIComponent(validated.data.builderToken)}`
+        );
+      } else {
+        setLiveSessionLink(null);
+      }
       setResult(validated.data);
     } catch {
       setRequestError(
@@ -578,9 +598,12 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
               <Badge variant={result.mode === "demo" ? "warning" : "accent"}>
                 {result.mode === "demo" ? "Demo mode · Fictional sample" : "Live analysis"}
               </Badge>
+              {typeof result.latencyMs === "number" && (
+                <Badge variant="mono">{(result.latencyMs / 1000).toFixed(2)}s</Badge>
+              )}
             </div>
             <Link
-              href="/review"
+              href={liveSessionLink ?? "/review"}
               className={cn(buttonVariants({ variant: "default", size: "sm" }))}
             >
               Open builder review
