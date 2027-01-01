@@ -4,6 +4,8 @@ import {
   JetBrains_Mono,
   Plus_Jakarta_Sans,
 } from "next/font/google";
+import { AmbientBackdrop } from "@/components/ambient-backdrop";
+import { GlitterCursor } from "@/components/glitter-cursor";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -42,14 +44,18 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-background text-foreground">
+      <body className="relative min-h-screen bg-[#05060b] text-foreground">
+        <AmbientBackdrop />
+        <GlitterCursor />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
         >
           Skip to main content
         </a>
-        {children}
+        <div className="relative z-10 flex min-h-screen flex-col">
+          {children}
+        </div>
       </body>
     </html>
   );
