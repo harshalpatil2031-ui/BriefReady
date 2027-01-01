@@ -71,6 +71,7 @@ export const ChatMessageSchema = z.object({
   role: SpeakerRoleSchema,
   text: z.string(),
   originalTimestamp: z.string().optional(),
+  timestamp: z.string().datetime().optional(),
 });
 export type ChatMessage = z.infer<typeof ChatMessageSchema>;
 
@@ -120,6 +121,84 @@ export const ReviewQuestionSchema = z.object({
 });
 export type ReviewQuestion = z.infer<typeof ReviewQuestionSchema>;
 
+export const QuestionAnswerSchema = z.object({
+  questionId: z.string(),
+  selectedOptionId: z.string().optional(),
+  freeText: z.string().max(2000).optional(),
+  decideLater: z.boolean().default(false),
+  meaningCorrection: z.string().max(2000).optional(),
+});
+export type QuestionAnswer = z.infer<typeof QuestionAnswerSchema>;
+
+export const ScopeSectionsSchema = z.object({
+  confirmedScope: z.array(z.string()).default([]),
+  notIncluded: z.array(z.string()).default([]),
+  openDecisions: z.array(z.string()).default([]),
+  responsibilities: z.array(z.string()).default([]),
+  doneLooksLike: z.array(z.string()).default([]),
+});
+export type ScopeSections = z.infer<typeof ScopeSectionsSchema>;
+
+export const BriefVersionSchema = z.object({
+  id: z.string(),
+  briefId: z.string(),
+  versionNumber: z.number().int().positive(),
+  status: z.enum(["draft", "pending", "approved"]),
+  snapshot: ScopeSectionsSchema,
+  questions: z.array(ReviewQuestionSchema).max(7).default([]),
+  diffNote: z.string().max(1000).optional(),
+  timeCostNote: z.string().max(1000).optional(),
+  createdAt: z.string().datetime(),
+  approvedAt: z.string().datetime().optional(),
+  approvedBy: z.string().max(120).optional(),
+});
+export type BriefVersion = z.infer<typeof BriefVersionSchema>;
+
+export const ApprovalSchema = z.object({
+  typedName: z.string().trim().min(1).max(120),
+  explicitApproval: z.literal(true),
+});
+export type Approval = z.infer<typeof ApprovalSchema>;
+
+export const BriefRecordSchema = z.object({
+  id: z.string(),
+  projectTitle: z.string(),
+  rawText: z.string(),
+  inputMode: InputModeSchema,
+  messages: z.array(ChatMessageSchema),
+  evidence: z.array(EvidenceItemSchema),
+  vagueWords: z.array(VagueWordFlagSchema),
+  plans: z.array(PlanInterpretationSchema),
+  questions: z.array(ReviewQuestionSchema).max(7),
+  answers: z.array(QuestionAnswerSchema).default([]),
+  selectedOptionIds: z.array(z.string()).default([]),
+  versions: z.array(BriefVersionSchema).default([]),
+  builderToken: z.string(),
+  clientToken: z.string(),
+  createdAt: z.string().datetime(),
+});
+export type BriefRecord = z.infer<typeof BriefRecordSchema>;
+
+export const SaveReviewRequestSchema = z.object({
+  questions: z.array(ReviewQuestionSchema).max(7),
+  evidence: z.array(EvidenceItemSchema),
+  plans: z.array(PlanInterpretationSchema),
+  selectedOptionIds: z.array(z.string()).default([]),
+});
+export type SaveReviewRequest = z.infer<typeof SaveReviewRequestSchema>;
+
+export const ClientAnswersRequestSchema = z.object({
+  answers: z.array(QuestionAnswerSchema).max(7),
+});
+export type ClientAnswersRequest = z.infer<typeof ClientAnswersRequestSchema>;
+
+export const ChangeRequestSchema = z.object({
+  requestedChanges: z.array(z.string().trim().min(1).max(500)).min(1).max(20),
+  removeItems: z.array(z.string().trim().min(1).max(500)).max(20).default([]),
+  timeCostNote: z.string().max(1000).optional(),
+});
+export type ChangeRequest = z.infer<typeof ChangeRequestSchema>;
+
 export const CreateBriefRequestSchema = z.object({
   projectTitle: z.string().trim().max(120).optional(),
   rawText: z
@@ -147,6 +226,9 @@ export const CreateBriefResponseSchema = z.object({
   evidence: z.array(EvidenceItemSchema),
   plans: z.array(PlanInterpretationSchema),
   questions: z.array(ReviewQuestionSchema).max(7),
+  builderToken: z.string().optional(),
+  clientToken: z.string().optional(),
+  latencyMs: z.number().nonnegative().optional(),
 });
 export type CreateBriefResponse = z.infer<typeof CreateBriefResponseSchema>;
 

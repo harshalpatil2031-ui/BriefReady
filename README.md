@@ -8,7 +8,7 @@ Built by **NovaNexus** for MeetAndHack Hackathon (BuildX).
 
 ## Project status
 
-Round 1 cleared. Round 2 is the working prototype and deployment. This repository currently contains the build plan and team issues. The application and live deployment are still to be built.
+Round 2 implementation is underway. The request interface and Person 2 analysis, persistence, approval, change-version, and export APIs are implemented. Live provider analysis and persistence require the environment variables in `.env.example` and the Supabase migration. The remaining UI, deployment and end-to-end release work is tracked in [ISSUES.md](ISSUES.md).
 
 ## The problem
 
@@ -43,15 +43,17 @@ BriefReady gives the builder a short review process and the client a phone-frien
 | Missing | A relevant decision has no answer yet |
 | Silent Assumption | A shared assumption that still needs confirmation |
 
-## Planned stack
+## Implemented backend stack
 
 | Layer | Choice |
 | --- | --- |
 | App | Next.js, TypeScript, Tailwind CSS and shadcn/ui |
-| Analysis | Vercel AI SDK, Zod and Gemini Flash-Lite. The PDF names Gemini 3.5 Flash-Lite. Confirm the available model ID before implementation. |
+| Analysis | Vercel AI SDK, Zod and Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`), with labeled deterministic fallback |
 | Persistence | Supabase PostgreSQL with saved version snapshots |
 | Core logic | TypeScript for cleaning, quote checks, ranking, exclusions and diffs |
 | Tests and hosting | Vitest and Vercel |
+
+Person 2's API routes, payloads and token usage are documented in [docs/api-examples.md](docs/api-examples.md). Configure the variables in `.env.example`, then apply `supabase/migrations/202701010001_briefready.sql` in Supabase before using persisted routes. Analysis latency is returned as `latencyMs` so the 3–5 second target can be measured in a configured deployment; no provider latency has been recorded in this checkout.
 
 The model suggests interpretations. Code validates evidence and manages versions. The builder reviews suggestions and the client approves the record. Provider credentials stay on the server. If a demo fallback is implemented, label it clearly in the UI and demo notes.
 
