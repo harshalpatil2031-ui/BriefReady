@@ -3,18 +3,14 @@ import {
   ArrowRight,
   CheckCircle2,
   ClipboardCheck,
-  Cpu,
-  FileCheck2,
   FileDiff,
-  Lock,
   MessageSquareQuote,
-  Quote,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { JourneyPreview } from "@/components/journey-preview";
+import { ThreeBuildersPreview } from "@/components/three-builders-preview";
 import { GlassSpotlight } from "@/components/glass-spotlight";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { buttonVariants } from "@/components/ui/button";
@@ -86,19 +82,19 @@ const RECEIPT_SECTIONS = [
 const EVIDENCE_ITEMS = [
   {
     status: "confirmed" as const,
-    text: "Supported by an explicit client statement or answer.",
+    text: "Client explicitly requested a product catalogue.",
   },
   {
     status: "unclear" as const,
-    text: "The wording has more than one plausible interpretation.",
+    text: "“Fast delivery” leaves the delivery time unspecified.",
   },
   {
     status: "missing" as const,
-    text: "A relevant decision has no answer yet.",
+    text: "Product images have not been provided.",
   },
   {
     status: "silent_assumption" as const,
-    text: "A shared assumption across plans that still needs confirmation.",
+    text: "The plans assume the business already has a domain.",
   },
 ];
 
@@ -109,140 +105,49 @@ export default function LandingPage() {
 
       <main id="main-content" className="flex-1">
         {/* Hero */}
-        <section className="relative pt-10 pb-16 sm:pt-16 sm:pb-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="relative mx-auto max-w-3xl text-center">
-              {/* Floating decorative glass chips (desktop only) */}
-              <div
-                aria-hidden="true"
-                className="animate-float hidden xl:flex absolute -left-48 top-12 w-52 flex-col gap-1.5 rounded-2xl glass-panel p-3.5 text-left"
-              >
-                <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#34d399]">
-                  <Quote className="h-3 w-3" />
-                  Quote verified
-                </span>
-                <p className="font-mono text-[11px] text-foreground/90 leading-snug">
-                  “definitely need pickup orders from our Pune shop”
-                </p>
-              </div>
-
-              <div
-                aria-hidden="true"
-                style={{ animationDelay: "1.4s" }}
-                className="animate-float hidden xl:flex absolute -right-48 top-28 w-48 flex-col gap-1.5 rounded-2xl glass-panel p-3.5 text-left"
-              >
-                <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#b5abff]">
-                  <Lock className="h-3 w-3" />
-                  Snapshot v1
-                </span>
-                <p className="text-[11px] text-muted-foreground leading-snug">
-                  Read-only record · Approved before build starts
-                </p>
-              </div>
-
-              <div className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-xs font-medium text-muted-foreground  shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
-                <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full  rounded-full bg-accent opacity-65" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-                </span>
-                <ShieldCheck className="h-3.5 w-3.5 text-[#a79bff]" aria-hidden="true" />
-                <span>NovaNexus · MeetAndHack BuildX</span>
-              </div>
-
-              <h1 className="animate-rise-delay-1 mt-7 font-serif text-5xl leading-[1.03] tracking-tight text-foreground sm:text-6xl lg:text-[78px]">
-                Every requirement
-                <br className="hidden sm:block" /> has a{" "}
-                <span className="italic text-shimmer pr-1">receipt.</span>
+        <section className="relative px-4 pt-12 pb-16 sm:px-6 sm:pt-20 sm:pb-20 lg:px-8">
+          <div className="mx-auto max-w-6xl">
+            <div className="mx-auto max-w-4xl text-center">
+              <h1 className="font-serif text-[clamp(2.65rem,6.2vw,5.4rem)] leading-[1.04] tracking-[-0.045em] text-foreground">
+                Turn messy client requests into clear, <span className="text-[#c1b2ff]">agreed project scopes.</span>
               </h1>
-
-              <p className="animate-rise-delay-2 mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Turn scattered client chats into a luminous, evidence-backed
-                scope both sides can understand and approve. Every confirmed
-                item links back to the client&apos;s own words.
+              <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-xl">
+                BriefReady identifies unclear requirements, compares possible interpretations and helps clients approve exactly what will be built.
               </p>
-
-              <div className="animate-rise-delay-2 mt-9 flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:items-center">
-                <Link
-                  href="/new"
-                  className={cn(
-                    buttonVariants({ variant: "default", size: "lg" }),
-                    "w-full sm:w-auto"
-                  )}
-                >
-                  Start a brief
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+                <Link href="/new" className={cn(buttonVariants({ variant: "default", size: "lg" }), "w-full sm:w-auto")}>
+                  Try BriefReady <ArrowRight size={18} aria-hidden="true" />
                 </Link>
-                <Link
-                  href="/new?demo=bakery"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "lg" }),
-                    "w-full sm:w-auto"
-                  )}
-                >
-                  Try bakery demo
-                </Link>
+                <a href="#journey" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}>
+                  Explore workflow
+                </a>
               </div>
+              <p className="mt-3 text-sm text-muted-foreground">Live mode · Start with your own client request</p>
             </div>
 
-            {/* Animated 3-node Evidence Pipeline */}
-            <ScrollReveal className="mx-auto mt-14 max-w-4xl">
-              <div className="grid items-center gap-3 md:grid-cols-[1fr_76px_1.15fr_76px_1fr]">
-                <div className="glass-panel rounded-2xl p-4 text-center">
-                  <div className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06] text-[#fbbf24]">
-                    <MessageSquareQuote className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                    Input
-                  </p>
-                  <p className="mt-0.5 text-sm font-semibold text-foreground">
-                    Raw client chat
-                  </p>
-                </div>
+            <div className="mx-auto mt-12 max-w-3xl rounded-2xl border border-white/10 bg-[#101326]/80 px-5 py-4 sm:mt-14 sm:px-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#b8aaff]">The problem</p>
+              <h2 className="mt-2 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Unclear requests create conflicting project scopes.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Clients often describe the outcome they want without specifying the details. Builders may interpret the same request differently, making estimates hard to compare and creating disagreements about what was included.
+              </p>
+              <p className="mt-3 border-l-2 border-accent/60 pl-4 text-sm leading-relaxed text-foreground sm:text-base">
+                For example, does “online booking” include payments, rescheduling and reminders? BriefReady helps both sides resolve those questions before work begins.
+              </p>
+            </div>
 
-                <div className="hidden md:block pipeline-track" aria-hidden="true" />
-
-                <div className="glass-panel rounded-2xl border-accent/35 bg-accent-soft/45 p-4 text-center shadow-[0_0_40px_-14px_rgba(139,124,255,0.55)]">
-                  <div className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-accent/40 bg-accent-soft text-[#b8aeff]">
-                    <Cpu className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#c5bdff]">
-                    Evidence Engine
-                  </p>
-                  <p className="mt-0.5 text-sm font-semibold text-foreground">
-                    3 plans + exact quote checks
-                  </p>
-                </div>
-
-                <div
-                  className="hidden md:block pipeline-track pipeline-track-delay"
-                  aria-hidden="true"
-                />
-
-                <div className="glass-panel rounded-2xl p-4 text-center">
-                  <div className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06] text-[#34d399]">
-                    <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                    Output
-                  </p>
-                  <p className="mt-0.5 text-sm font-semibold text-foreground">
-                    Locked v1 &amp; v2 diff
-                  </p>
-                </div>
+            <div id="journey" className="mx-auto mt-12 max-w-5xl scroll-mt-24">
+              <div className="mb-5">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b8aaff]">Product preview</p>
+                <h2 className="mt-2 font-serif text-3xl tracking-tight text-foreground sm:text-4xl">See a brief become an approved scope</h2>
+                <p className="mt-2 text-sm text-muted-foreground sm:text-base">Explore each stage of the fictional bakery example.</p>
               </div>
-            </ScrollReveal>
-
-            {/* Interactive Journey Preview */}
-            <ScrollReveal
-              delayMs={80}
-              className="mx-auto mt-10 max-w-4xl scroll-mt-24"
-            >
-              <div id="journey">
-                <JourneyPreview />
-              </div>
-            </ScrollReveal>
+              <JourneyPreview />
+            </div>
           </div>
         </section>
+
+        <ThreeBuildersPreview />
 
         {/* How it works — Animated Glass Bento Grid */}
         <section

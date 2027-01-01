@@ -153,7 +153,7 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
                 href="/new"
                 className={cn(buttonVariants({ variant: "default", size: "sm" }))}
               >
-                Start a brief
+                Try BriefReady
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </>
