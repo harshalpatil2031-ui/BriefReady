@@ -14,7 +14,8 @@ import {
   Quote,
   Trash2,
 } from "lucide-react";
-import type { ScopeVersionSnapshot } from "@/lib/contract";
+import type { BriefVersion, ScopeVersionSnapshot } from "@/lib/contract";
+import { loadLiveSession, mapBriefVersionToSnapshot } from "@/lib/brief-session";
 import {
   buildV1Snapshot,
   clearV2Draft,
@@ -53,20 +54,71 @@ export function SummaryVersionWorkspace() {
   );
   const [formError, setFormError] = useState<string | null>(null);
   const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
+  const [liveBriefId, setLiveBriefId] = useState<string | null>(null);
+  const [activeToken, setActiveToken] = useState<string | null>(null);
+  const [liveVersions, setLiveVersions] = useState<BriefVersion[]>([]);
+  const [isCreatingV2, setIsCreatingV2] = useState(false);
 
   useEffect(() => {
-    const active = loadActiveBrief();
-    const review = loadReviewPayload(active.briefId);
-    const approval = loadClientApproval(active.briefId);
-    const snapshotV1 = buildV1Snapshot(active, review, approval);
-    setProjectTitle(review?.projectTitle ?? active.projectTitle);
-    setMode(active.mode);
-    setV1(snapshotV1);
+    let cancelled = false;
 
-    const savedV2 = loadV2Draft();
-    if (savedV2) {
-      setV2(savedV2);
+    async function hydrateSummary() {
+      const params = new URLSearchParams(window.location.search);
+      const urlId = params.get("id");
+      const urlToken = params.get("token");
+      const urlRole = params.get("role") === "client" ? "client" : "builder";
+      const stored = loadLiveSession();
+      const targetId = urlId ?? stored?.briefId;
+      const targetToken = urlToken ?? stored?.builderToken ?? stored?.clientToken;
+
+      if (targetId && targetToken) {
+        try {
+          const res = await fetch(
+            `/api/briefs/${encodeURIComponent(targetId)}?role=${urlRole}&token=${encodeURIComponent(targetToken)}`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            if (cancelled) return;
+            setLiveBriefId(data.id);
+            setActiveToken(targetToken);
+            setProjectTitle(data.projectTitle);
+            setMode("live");
+
+            const versions: BriefVersion[] = Array.isArray(data.versions)
+              ? data.versions
+              : [];
+            setLiveVersions(versions);
+
+            const v1Record = versions.find((v) => v.versionNumber === 1);
+            const v2Record = versions.find((v) => v.versionNumber >= 2);
+            if (v1Record) setV1(mapBriefVersionToSnapshot(v1Record));
+            if (v2Record) setV2(mapBriefVersionToSnapshot(v2Record));
+            return;
+          }
+        } catch {
+          // Fall back gracefully to local demo state
+        }
+      }
+
+      if (cancelled) return;
+      const active = loadActiveBrief();
+      const review = loadReviewPayload(active.briefId);
+      const approval = loadClientApproval(active.briefId);
+      const snapshotV1 = buildV1Snapshot(active, review, approval);
+      setProjectTitle(review?.projectTitle ?? active.projectTitle);
+      setMode(active.mode);
+      setV1(snapshotV1);
+
+      const savedV2 = loadV2Draft();
+      if (savedV2) {
+        setV2(savedV2);
+      }
     }
+
+    void hydrateSummary();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const activeSnapshot = selectedVersion === 2 && v2 ? v2 : v1;
@@ -84,13 +136,52 @@ export function SummaryVersionWorkspace() {
     return { addedScope, removedExclusions, addedOwners };
   }, [v1, v2]);
 
-  function handleProposeChange(event: React.FormEvent<HTMLFormElement>) {
+  async function handleProposeChange(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
     if (changeInput.trim().length < 5) {
       setFormError("Describe the requested change in at least a few words.");
       return;
     }
+
+    if (mode === "live" && liveBriefId && activeToken) {
+      setIsCreatingV2(true);
+      try {
+        const res = await fetch(
+          `/api/briefs/${encodeURIComponent(liveBriefId)}/versions`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-brief-token": activeToken,
+            },
+            body: JSON.stringify({
+              requestedChanges: [changeInput.trim()],
+              removeItems: [],
+              timeCostNote: effortNoteInput.trim() || undefined,
+            }),
+          }
+        );
+        if (!res.ok) {
+          const errData = (await res.json().catch(() => null)) as { error?: string } | null;
+          setFormError(
+            errData?.error ??
+              `Could not create v2 draft on server (HTTP ${res.status}).`
+          );
+          return;
+        }
+        const data = (await res.json()) as { version: BriefVersion };
+        setLiveVersions((prev) => [...prev, data.version]);
+        setV2(mapBriefVersionToSnapshot(data.version));
+        setSelectedVersion(2);
+      } catch {
+        setFormError("Could not reach the server to create the v2 draft.");
+      } finally {
+        setIsCreatingV2(false);
+      }
+      return;
+    }
+
     const draft = createProposedV2(v1, changeInput, effortNoteInput);
     saveV2Draft(draft);
     setV2(draft);
@@ -114,8 +205,23 @@ export function SummaryVersionWorkspace() {
     setSelectedVersion(1);
   }
 
-  function handleDownloadMarkdown() {
-    const markdown = formatVersionMarkdown(projectTitle, activeSnapshot);
+  async function handleDownloadMarkdown() {
+    let markdown = formatVersionMarkdown(projectTitle, activeSnapshot);
+    const matchedLive = liveVersions.find(
+      (ver) => ver.versionNumber === activeSnapshot.version
+    );
+    if (mode === "live" && liveBriefId && activeToken && matchedLive) {
+      try {
+        const res = await fetch(
+          `/api/briefs/${encodeURIComponent(liveBriefId)}/versions/${encodeURIComponent(matchedLive.id)}/export?format=markdown&token=${encodeURIComponent(activeToken)}`
+        );
+        if (res.ok) {
+          markdown = await res.text();
+        }
+      } catch {
+        // Fall back to client formatter
+      }
+    }
     const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const slug = projectTitle
@@ -132,7 +238,22 @@ export function SummaryVersionWorkspace() {
   }
 
   async function handleCopyWhatsApp() {
-    const text = formatVersionWhatsApp(projectTitle, activeSnapshot);
+    let text = formatVersionWhatsApp(projectTitle, activeSnapshot);
+    const matchedLive = liveVersions.find(
+      (ver) => ver.versionNumber === activeSnapshot.version
+    );
+    if (mode === "live" && liveBriefId && activeToken && matchedLive) {
+      try {
+        const res = await fetch(
+          `/api/briefs/${encodeURIComponent(liveBriefId)}/versions/${encodeURIComponent(matchedLive.id)}/export?format=whatsapp&token=${encodeURIComponent(activeToken)}`
+        );
+        if (res.ok) {
+          text = await res.text();
+        }
+      } catch {
+        // Fall back to client formatter
+      }
+    }
     try {
       await navigator.clipboard.writeText(text);
       setCopiedWhatsApp(true);
@@ -438,9 +559,13 @@ export function SummaryVersionWorkspace() {
               )}
 
               <div className="flex flex-wrap gap-2">
-                <Button type="submit">
+                <Button type="submit" disabled={isCreatingV2}>
                   <FileDiff className="h-4 w-4" aria-hidden="true" />
-                  {v2 ? "Update v2 draft diff" : "Create v2 draft"}
+                  {isCreatingV2
+                    ? "Creating v2 draft…"
+                    : v2
+                      ? "Update v2 draft diff"
+                      : "Create v2 draft"}
                 </Button>
                 {v2 && (
                   <Button

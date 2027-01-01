@@ -76,40 +76,122 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
   const [copiedChat, setCopiedChat] = useState(false);
 
   useEffect(() => {
-    const active = loadActiveBrief();
-    const isDemoToken =
-      token === "demo" || token === active.briefId || token === "demo-crumb-hearth";
+    let cancelled = false;
 
-    if (!isDemoToken) {
-      setInvalidLink(true);
-      setHydrated(true);
-      return;
-    }
+    async function hydrateClient() {
+      const params = new URLSearchParams(window.location.search);
+      const urlBriefId = params.get("id");
 
-    const review = loadReviewPayload(active.briefId);
-    const activeQuestions = review?.questions ?? active.questions;
-    const activeTitle = review?.projectTitle ?? active.projectTitle;
+      // Live client link flow: /c/<clientToken>?id=<briefId>
+      if (urlBriefId && token !== "demo") {
+        try {
+          const res = await fetch(
+            `/api/briefs/${encodeURIComponent(urlBriefId)}?role=client&token=${encodeURIComponent(token)}`
+          );
+          if (!res.ok) {
+            if (!cancelled) {
+              setInvalidLink(true);
+              setHydrated(true);
+            }
+            return;
+          }
+          const data = await res.json();
+          if (cancelled) return;
+          const liveQuestions: ReviewQuestion[] = data.questions ?? [];
+          setBriefId(data.id);
+          setProjectTitle(data.projectTitle);
+          setQuestions(liveQuestions);
+          setMode("live");
 
-    setBriefId(active.briefId);
-    setProjectTitle(activeTitle);
-    setQuestions(activeQuestions);
-    setMode(active.mode);
+          const latestApproved = Array.isArray(data.versions)
+            ? [...data.versions].reverse().find((v: { status?: string }) => v.status === "approved")
+            : undefined;
 
-    const saved = loadClientApproval(active.briefId);
-    if (saved) {
-      setApprovedRecord(saved);
-      setClientName(saved.clientName);
-      setApprovalConfirmed(true);
-      const map: Record<string, ClientAnswer> = {};
-      for (const ans of saved.answers) {
-        map[ans.questionId] = ans;
+          if (Array.isArray(data.answers) && data.answers.length > 0) {
+            const map = buildInitialAnswers(liveQuestions);
+            for (const a of data.answers) {
+              map[a.questionId] = {
+                questionId: a.questionId,
+                selectedOptionId: a.selectedOptionId,
+                decideLater: Boolean(a.decideLater),
+                meaningCheckFlagged: Boolean(a.meaningCorrection),
+                meaningCheckNote: a.meaningCorrection ?? "",
+              };
+            }
+            setAnswers(map);
+          } else {
+            setAnswers(buildInitialAnswers(liveQuestions));
+          }
+
+          if (latestApproved && latestApproved.versionNumber === 1) {
+            setClientName(latestApproved.approvedBy ?? "Client");
+            setApprovalConfirmed(true);
+            setApprovedRecord({
+              token,
+              briefId: data.id,
+              projectTitle: data.projectTitle,
+              mode: "live",
+              version: latestApproved.versionNumber,
+              clientName: latestApproved.approvedBy ?? "Client",
+              approvalConfirmed: true,
+              answers: [],
+              approvedAt: latestApproved.approvedAt ?? new Date().toISOString(),
+            });
+          }
+
+          setHydrated(true);
+          return;
+        } catch {
+          if (!cancelled) {
+            setInvalidLink(true);
+            setHydrated(true);
+          }
+          return;
+        }
       }
-      setAnswers(map);
-    } else {
-      setAnswers(buildInitialAnswers(activeQuestions));
+
+      const active = loadActiveBrief();
+      const isDemoToken =
+        token === "demo" || token === active.briefId || token === "demo-crumb-hearth";
+
+      if (!isDemoToken) {
+        if (!cancelled) {
+          setInvalidLink(true);
+          setHydrated(true);
+        }
+        return;
+      }
+
+      const review = loadReviewPayload(active.briefId);
+      const activeQuestions = review?.questions ?? active.questions;
+      const activeTitle = review?.projectTitle ?? active.projectTitle;
+
+      setBriefId(active.briefId);
+      setProjectTitle(activeTitle);
+      setQuestions(activeQuestions);
+      setMode(active.mode);
+
+      const saved = loadClientApproval(active.briefId);
+      if (saved) {
+        setApprovedRecord(saved);
+        setClientName(saved.clientName);
+        setApprovalConfirmed(true);
+        const map: Record<string, ClientAnswer> = {};
+        for (const ans of saved.answers) {
+          map[ans.questionId] = ans;
+        }
+        setAnswers(map);
+      } else {
+        setAnswers(buildInitialAnswers(activeQuestions));
+      }
+
+      setHydrated(true);
     }
 
-    setHydrated(true);
+    void hydrateClient();
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
   const progressStats = useMemo(() => {
@@ -255,21 +337,67 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
         return;
       }
 
-      const res = await fetch(`/api/client/${encodeURIComponent(token)}/approve`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
+      // Persist answers then lock approval using Person 2's live routes
+      const answersRes = await fetch(
+        `/api/briefs/${encodeURIComponent(briefId)}/answers`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "x-brief-token": token,
+          },
+          body: JSON.stringify({
+            answers: parsed.data.answers.map((a) => ({
+              questionId: a.questionId,
+              selectedOptionId: a.decideLater ? undefined : a.selectedOptionId,
+              decideLater: a.decideLater,
+              meaningCorrection: a.meaningCheckFlagged
+                ? a.meaningCheckNote
+                : undefined,
+            })),
+          }),
+        }
+      );
 
-      if (!res.ok) {
+      if (!answersRes.ok) {
         setSubmitError(
-          `Could not submit your approval (HTTP ${res.status}). All your choices and notes are still saved on this page — please retry or save in demo mode.`
+          `Could not save your answers (HTTP ${answersRes.status}). All your choices and notes are still saved on this page — please retry.`
         );
         return;
       }
 
-      saveClientApproval(parsed.data);
-      setApprovedRecord(parsed.data);
+      const approveRes = await fetch(
+        `/api/briefs/${encodeURIComponent(briefId)}/approve`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-brief-token": token,
+          },
+          body: JSON.stringify({
+            typedName: parsed.data.clientName,
+            explicitApproval: true,
+          }),
+        }
+      );
+
+      if (!approveRes.ok) {
+        setSubmitError(
+          `Could not record approval (HTTP ${approveRes.status}). Your choices and notes are still preserved — please retry.`
+        );
+        return;
+      }
+
+      const approveData = (await approveRes.json()) as {
+        version?: { versionNumber?: number; approvedAt?: string };
+      };
+      const liveApproved: ClientApprovalPayload = {
+        ...parsed.data,
+        version: approveData.version?.versionNumber ?? 1,
+        approvedAt: approveData.version?.approvedAt ?? parsed.data.approvedAt,
+      };
+      saveClientApproval(liveApproved);
+      setApprovedRecord(liveApproved);
     } catch {
       setSubmitError(
         "Could not reach the server. Your answers, name, and meaning-check notes are preserved — please try again."
@@ -407,7 +535,11 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
               </div>
               <div className="flex flex-wrap gap-2 pl-8">
                 <Link
-                  href="/summary"
+                  href={
+                    mode === "live"
+                      ? `/summary?id=${encodeURIComponent(briefId)}&token=${encodeURIComponent(token)}&role=client`
+                      : "/summary"
+                  }
                   className={cn(
                     buttonVariants({ variant: "default", size: "sm" })
                   )}

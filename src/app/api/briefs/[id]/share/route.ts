@@ -9,6 +9,9 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (!brief) return NextResponse.json({ error: "Brief not found" }, { status: 404 });
     if (!canAccess(brief, request.headers.get("x-brief-token") ?? request.nextUrl.searchParams.get("token"), "builder")) return NextResponse.json({ error: "Invalid builder link token" }, { status: 403 });
     const origin = request.nextUrl.origin;
-    return NextResponse.json({ builderUrl: `${origin}/brief/${id}?role=builder&token=${brief.builderToken}`, clientUrl: `${origin}/brief/${id}?role=client&token=${brief.clientToken}` });
+    return NextResponse.json({
+      builderUrl: `${origin}/review?id=${encodeURIComponent(id)}&token=${encodeURIComponent(brief.builderToken)}`,
+      clientUrl: `${origin}/c/${encodeURIComponent(brief.clientToken)}?id=${encodeURIComponent(id)}`,
+    });
   } catch (error) { return errorResponse(error, isConfigurationError(error) ? 503 : 500); }
 }

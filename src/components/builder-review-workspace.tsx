@@ -30,8 +30,10 @@ import {
   deriveExcludedInV1,
   loadActiveBrief,
   loadReviewPayload,
+  saveActiveBrief,
   saveReviewPayload,
 } from "@/lib/demo-store";
+import { loadLiveSession, saveLiveSession } from "@/lib/brief-session";
 import { SAMPLE_BAKERY_PREVIEW } from "@/lib/sample-bakery";
 import { Button, buttonVariants } from "./ui/button";
 import { Badge } from "./ui/badge";
@@ -59,22 +61,85 @@ export function BuilderReviewWorkspace() {
   const [savedPayload, setSavedPayload] = useState<BuilderReviewPayload | null>(null);
   const [copiedJson, setCopiedJson] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [builderToken, setBuilderToken] = useState<string | null>(null);
+  const [clientShareUrl, setClientShareUrl] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    const active = loadActiveBrief();
-    setBrief(active);
-    const existing = loadReviewPayload(active.briefId);
-    if (existing) {
-      setSelectedPlanId(existing.selectedPlanId ?? active.plans[1]?.id ?? active.plans[0]?.id ?? "");
-      setQuestions(normalizeRanks(existing.questions));
-      setSharedAssumptions(existing.sharedAssumptions);
-      setSavedPayload(existing);
-    } else {
-      setSelectedPlanId(active.plans[1]?.id ?? active.plans[0]?.id ?? "");
-      setQuestions(normalizeRanks(active.questions));
-      setSharedAssumptions(DEFAULT_SHARED_ASSUMPTIONS);
+    let cancelled = false;
+
+    async function hydrateReview() {
+      const params = new URLSearchParams(window.location.search);
+      const urlId = params.get("id");
+      const urlToken = params.get("token");
+      const storedSession = loadLiveSession();
+      const targetId = urlId ?? storedSession?.briefId;
+      const targetToken = urlToken ?? storedSession?.builderToken;
+
+      if (targetId && targetToken) {
+        try {
+          const res = await fetch(
+            `/api/briefs/${encodeURIComponent(targetId)}?role=builder&token=${encodeURIComponent(targetToken)}`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            if (cancelled) return;
+            const liveBrief: CreateBriefResponse = {
+              briefId: data.id,
+              projectTitle: data.projectTitle,
+              mode: "live",
+              createdAt: data.createdAt,
+              messages: data.messages ?? [],
+              vagueWords: data.vagueWords ?? [],
+              evidence: data.evidence ?? [],
+              plans: data.plans ?? [],
+              questions: data.questions ?? [],
+            };
+            saveLiveSession({
+              briefId: data.id,
+              builderToken: targetToken,
+              clientToken: storedSession?.clientToken,
+            });
+            saveActiveBrief(liveBrief);
+            setBuilderToken(targetToken);
+            setBrief(liveBrief);
+            setSelectedPlanId(liveBrief.plans[1]?.id ?? liveBrief.plans[0]?.id ?? "");
+            setQuestions(normalizeRanks(liveBrief.questions));
+            if (storedSession?.clientToken && storedSession.briefId === data.id) {
+              setClientShareUrl(
+                `${window.location.origin}/c/${encodeURIComponent(storedSession.clientToken)}?id=${encodeURIComponent(data.id)}`
+              );
+            }
+            setHydrated(true);
+            return;
+          }
+        } catch {
+          // Fall back gracefully to local demo state
+        }
+      }
+
+      if (cancelled) return;
+      const active = loadActiveBrief();
+      setBrief(active);
+      const existing = loadReviewPayload(active.briefId);
+      if (existing) {
+        setSelectedPlanId(existing.selectedPlanId ?? active.plans[1]?.id ?? active.plans[0]?.id ?? "");
+        setQuestions(normalizeRanks(existing.questions));
+        setSharedAssumptions(existing.sharedAssumptions);
+        setSavedPayload(existing);
+      } else {
+        setSelectedPlanId(active.plans[1]?.id ?? active.plans[0]?.id ?? "");
+        setQuestions(normalizeRanks(active.questions));
+        setSharedAssumptions(DEFAULT_SHARED_ASSUMPTIONS);
+      }
+      setHydrated(true);
     }
-    setHydrated(true);
+
+    void hydrateReview();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const excludedInV1 = useMemo(() => deriveExcludedInV1(questions), [questions]);
@@ -224,22 +289,92 @@ export function BuilderReviewWorkspace() {
     setStatusMessage("Reset review back to analyzed sample questions.");
   }
 
-  function handleApproveReview() {
+  async function handleApproveReview() {
+    const normalizedQuestions = normalizeRanks(questions);
+    const selectedOptionIds = normalizedQuestions.flatMap((q) =>
+      q.options.filter((opt) => opt.preselected).map((opt) => opt.id)
+    );
     const payload: BuilderReviewPayload = {
       briefId: brief.briefId,
       projectTitle: brief.projectTitle,
       mode: brief.mode,
       selectedPlanId,
-      questions: normalizeRanks(questions),
+      questions: normalizedQuestions,
       sharedAssumptions,
       excludedInV1,
       reviewedAt: new Date().toISOString(),
     };
     saveReviewPayload(payload);
+
+    if (builderToken && brief.mode === "live") {
+      setIsSaving(true);
+      try {
+        const res = await fetch(
+          `/api/briefs/${encodeURIComponent(brief.briefId)}/review`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "x-brief-token": builderToken,
+            },
+            body: JSON.stringify({
+              questions: normalizedQuestions,
+              evidence: brief.evidence,
+              plans: brief.plans,
+              selectedOptionIds,
+            }),
+          }
+        );
+
+        if (!res.ok) {
+          setStatusMessage(
+            `Could not save review to server (HTTP ${res.status}). Kept a local copy instead.`
+          );
+          setSavedPayload(payload);
+          return;
+        }
+
+        const shareRes = await fetch(
+          `/api/briefs/${encodeURIComponent(brief.briefId)}/share`,
+          {
+            method: "POST",
+            headers: { "x-brief-token": builderToken },
+          }
+        );
+        if (shareRes.ok) {
+          const shareData = (await shareRes.json()) as {
+            clientUrl?: string;
+            builderUrl?: string;
+          };
+          if (shareData.clientUrl) {
+            setClientShareUrl(shareData.clientUrl);
+          }
+        }
+
+        setSavedPayload(payload);
+        setStatusMessage("Review saved to Supabase and client share link is ready.");
+      } catch {
+        setSavedPayload(payload);
+        setStatusMessage("Server unreachable. Review was saved locally.");
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
+
     setSavedPayload(payload);
-    setStatusMessage(
-      "Review saved locally. Ready to connect to client sharing in Issues #7 and #8."
-    );
+    setStatusMessage("Review saved locally (Demo Mode).");
+  }
+
+  async function handleCopyClientLink() {
+    if (!clientShareUrl) return;
+    try {
+      await navigator.clipboard.writeText(clientShareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // Clipboard may be unavailable
+    }
   }
 
   async function handleCopyJson() {
@@ -814,20 +949,30 @@ export function BuilderReviewWorkspace() {
               <Button
                 type="button"
                 size="lg"
-                onClick={handleApproveReview}
-                disabled={!hydrated || questions.length === 0}
+                onClick={() => void handleApproveReview()}
+                disabled={!hydrated || isSaving || questions.length === 0}
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Save review for sharing
+                {isSaving ? "Saving review…" : "Save review for sharing"}
               </Button>
               {savedPayload && (
                 <>
                   <Link
-                    href="/c/demo"
+                    href={clientShareUrl ?? "/c/demo"}
                     className={cn(buttonVariants({ variant: "outline" }))}
                   >
-                    Open client link preview
+                    Open client link
                   </Link>
+                  {clientShareUrl && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => void handleCopyClientLink()}
+                    >
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                      {copiedLink ? "Copied client link" : "Copy client link"}
+                    </Button>
+                  )}
                   <Button
                     type="button"
                     variant="outline"
