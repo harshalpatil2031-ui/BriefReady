@@ -110,6 +110,11 @@ After the hackathon, consider Hindi, Marathi and Tamil responses, project-specif
 
 ## Testing and deployment
 
-Person 3 will add the live URL, setup commands, environment-variable names, migration steps and test results as the implementation lands. Keep credentials out of the repository. Report measured results separately from targets. The initial targets are zero false confirmations across ten requests and a client flow under two minutes.
+- **Live Vercel URL:** `TBD — add deployed preview URL here after Vercel setup`
+- **Setup & Deployment Guide:** [DEPLOYMENT.md](DEPLOYMENT.md) (local setup, `.env.example` variables, Supabase migration, Vercel preview steps, privacy, accessibility, and provider limits)
+- **Automated Tests:** Run `pnpm test` (offline Vitest unit + API integration suite) and `pnpm exec tsc --noEmit`. See [TESTING.md](TESTING.md) for coverage and failure-reporting template.
+- **Evaluation Report & Demo Prep:** See [evaluation/results-template.md](evaluation/results-template.md) (10-fixture observed results), [evaluation/ui-accessibility-audit.md](evaluation/ui-accessibility-audit.md), and [evaluation/demo-script.md](evaluation/demo-script.md).
+
+Keep credentials out of the repository. Report measured results separately from targets. The initial targets are zero false confirmations across ten requests, 3–5 second live analysis latency, and a client flow under two minutes.
 
 Also record analysis latency against the 3–5 second target, gaps found versus a single-prompt baseline, effort-label choices and mistakes caught by the meaning check. Aim for feedback from 5–8 potential users and report the actual sample size.
