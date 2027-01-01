@@ -7,7 +7,7 @@ import { BrandMark } from "./brand-mark";
 import { buttonVariants } from "./ui/button";
 import { cn } from "@/lib/utils";
 
-type ActivePath = "/" | "/new" | "/review" | "/summary";
+type ActivePath = "/" | "/new" | "/review" | "/summary" | "/history";
 
 interface SiteHeaderProps {
   activePath?: ActivePath;
@@ -18,6 +18,7 @@ const NAV_LINKS: { href: string; label: string; match?: ActivePath }[] = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/review", label: "Review", match: "/review" },
   { href: "/summary", label: "Summary", match: "/summary" },
+  { href: "/history", label: "History", match: "/history" },
 ];
 
 /**
@@ -93,7 +94,7 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
           <span className="transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3">
             <BrandMark className="h-7 w-7" />
           </span>
-          <span className="text-[16px] tracking-[-0.02em]">BriefReady</span>
+          <span className="font-sans text-lg font-semibold tracking-[-0.035em]">BriefReady</span>
         </Link>
 
         {/* Center nav with animated sliding glass pill */}
@@ -101,7 +102,7 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
           ref={navRef}
           aria-label="Primary"
           onMouseLeave={() => setHoveredIdx(null)}
-          className="relative hidden md:flex items-center gap-1 rounded-full border border-white/[0.06] bg-white/[0.03] p-1 text-sm"
+          className="navigation-type relative hidden lg:flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.04] p-1"
         >
           <span
             aria-hidden="true"
@@ -126,7 +127,7 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
                 onFocus={() => setHoveredIdx(idx)}
                 onBlur={() => setHoveredIdx(null)}
                 className={cn(
-                  "relative z-10 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200",
+                  "relative z-10 rounded-full px-4 py-2 text-[15px] font-semibold transition-colors duration-200",
                   isActive
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -139,7 +140,7 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
         </nav>
 
         {/* Actions */}
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden lg:flex items-center gap-2 [&>a]:text-sm">
           {activePath === "/" ? (
             <>
               <Link
@@ -177,7 +178,7 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
         {/* Mobile menu button */}
         <button
           type="button"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-foreground transition-colors hover:bg-white/[0.12] md:hidden cursor-pointer"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-foreground transition-colors hover:bg-white/[0.12] lg:hidden cursor-pointer"
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
@@ -195,9 +196,9 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
       {mobileOpen && (
         <div
           id="mobile-nav"
-          className="glass-dock animate-nav-drop mx-auto mt-2 max-w-6xl rounded-2xl p-4 md:hidden"
+          className="glass-dock animate-nav-drop mx-auto mt-2 max-w-6xl rounded-2xl p-4 lg:hidden"
         >
-          <nav aria-label="Mobile" className="flex flex-col gap-1.5 text-sm">
+          <nav aria-label="Mobile" className="navigation-type flex flex-col gap-1.5 text-base">
             {NAV_LINKS.map((item) => {
               const isActive = item.match === activePath;
               return (

@@ -157,6 +157,7 @@ export type BriefVersion = z.infer<typeof BriefVersionSchema>;
 export const ApprovalSchema = z.object({
   typedName: z.string().trim().min(1).max(120),
   explicitApproval: z.literal(true),
+  versionId: z.string().optional(),
 });
 export type Approval = z.infer<typeof ApprovalSchema>;
 
@@ -172,6 +173,8 @@ export const BriefRecordSchema = z.object({
   questions: z.array(ReviewQuestionSchema).max(7),
   answers: z.array(QuestionAnswerSchema).default([]),
   selectedOptionIds: z.array(z.string()).default([]),
+  selectedPlanId: z.string().optional(),
+  sharedAssumptions: z.array(z.object({ id: z.string(), topic: z.string(), detail: z.string(), acknowledged: z.boolean() })).optional(),
   versions: z.array(BriefVersionSchema).default([]),
   builderToken: z.string(),
   clientToken: z.string(),
@@ -184,6 +187,8 @@ export const SaveReviewRequestSchema = z.object({
   evidence: z.array(EvidenceItemSchema),
   plans: z.array(PlanInterpretationSchema),
   selectedOptionIds: z.array(z.string()).default([]),
+  selectedPlanId: z.string().optional(),
+  sharedAssumptions: z.array(z.object({ id: z.string(), topic: z.string(), detail: z.string(), acknowledged: z.boolean() })).optional(),
 });
 export type SaveReviewRequest = z.infer<typeof SaveReviewRequestSchema>;
 

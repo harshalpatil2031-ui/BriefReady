@@ -31,6 +31,7 @@ import {
 } from "@/lib/sample-bakery";
 import { Button, buttonVariants } from "./ui/button";
 import { saveActiveBrief } from "@/lib/demo-store";
+import { createLocalPreview } from "@/lib/local-preview";
 import { clearLiveSession, saveLiveSession } from "@/lib/brief-session";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Textarea } from "./ui/textarea";
@@ -119,75 +120,13 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
 
     try {
       if (forceDemo) {
-        await new Promise((resolve) => setTimeout(resolve, 900));
-        const customTitle =
-          parsed.data.projectTitle || "Untitled Client Brief (Demo Preview)";
-        const isBakerySample =
-          parsed.data.rawText.includes("Crumb & Hearth") ||
-          parsed.data.rawText.includes("bakery");
-
-        if (isBakerySample) {
-          const preview: CreateBriefResponse = {
-            ...SAMPLE_BAKERY_PREVIEW,
-            projectTitle: customTitle,
-            mode: "demo",
-            createdAt: new Date().toISOString(),
-          };
-          clearLiveSession();
-          setLiveSessionLink(null);
-          saveActiveBrief(preview);
-          setResult(preview);
-        } else {
-          const detected = detectVagueWordsInText(parsed.data.rawText);
-          const preview: CreateBriefResponse = {
-            ...SAMPLE_BAKERY_PREVIEW,
-            briefId: `demo-${Date.now()}`,
-            projectTitle: customTitle,
-            mode: "demo",
-            createdAt: new Date().toISOString(),
-            vagueWords: detected.map((word, index) => ({
-              word,
-              messageId: `custom-${index}`,
-              reason: "Flagged in demo mode as an open-ended word that needs clarification.",
-            })),
-            messages: [
-              {
-                id: "custom-0",
-                speaker: "Client",
-                role: "client",
-                text: parsed.data.rawText.slice(0, 500),
-              },
-            ],
-            evidence: [
-              {
-                id: "custom-e1",
-                topic: "Pasted client request",
-                summary:
-                  "Demo mode preserves your text verbatim. Configure Supabase and Gemini in .env.local for live analysis.",
-                status: "unclear",
-                exactQuote: parsed.data.rawText.slice(0, 140),
-                sourceMessageId: "custom-0",
-                speakerRole: "client",
-              },
-              {
-                id: "custom-e2",
-                topic: "Timeline & deliverables",
-                summary: "Confirm exact launch date and what is excluded from v1.",
-                status: "missing",
-              },
-              {
-                id: "custom-e3",
-                topic: "Assets & domain ownership",
-                summary: "Shared assumption checklist item requiring client confirmation.",
-                status: "silent_assumption",
-              },
-            ],
-          };
-          clearLiveSession();
-          setLiveSessionLink(null);
-          saveActiveBrief(preview);
-          setResult(preview);
-        }
+        const preview = parsed.data.rawText.trim() === SAMPLE_BAKERY_CHAT.trim()
+          ? { ...SAMPLE_BAKERY_PREVIEW, briefId: `demo-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`, projectTitle: parsed.data.projectTitle || SAMPLE_BAKERY_PREVIEW.projectTitle, createdAt: new Date().toISOString() }
+          : createLocalPreview(parsed.data.rawText, parsed.data.inputMode, parsed.data.projectTitle);
+        clearLiveSession();
+        setLiveSessionLink(null);
+        saveActiveBrief(preview);
+        setResult(preview);
         return;
       }
 
@@ -199,12 +138,13 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
       });
 
       if (!response.ok) {
+        const errBody = (await response.json().catch(() => null)) as { error?: string } | null;
         const message =
           response.status === 503
             ? "Supabase is not configured yet (missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local). Your pasted text is safely preserved — configure .env.local to save live briefs, or open the Demo Mode preview."
             : response.status === 404
               ? "The live analysis API (/api/briefs) was not found. Your pasted text is safely preserved — retry or open the Demo Mode preview."
-              : `Analysis request failed (HTTP ${response.status}). Your pasted text is safely preserved — please retry or use Demo Mode preview.`;
+              : `Analysis request failed (HTTP ${response.status})${errBody?.error ? `: ${errBody.error}` : ""}. Your pasted text is safely preserved — please retry or use Demo Mode preview.`;
         setRequestError(message);
         return;
       }
@@ -596,7 +536,7 @@ export function RequestEntryForm({ initialDemo = false }: RequestEntryFormProps)
                 {result.projectTitle}
               </span>
               <Badge variant={result.mode === "demo" ? "warning" : "accent"}>
-                {result.mode === "demo" ? "Demo mode · Fictional sample" : "Live analysis"}
+                {result.mode === "demo" ? "Demo analysis · Local rules" : "Live analysis"}
               </Badge>
               {typeof result.latencyMs === "number" && (
                 <Badge variant="mono">{(result.latencyMs / 1000).toFixed(2)}s</Badge>

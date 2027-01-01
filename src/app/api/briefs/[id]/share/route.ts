@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { canAccess, getBrief } from "@/lib/store";
 import { errorResponse, isConfigurationError } from "@/lib/http";
+import { clientBriefPath } from "@/lib/brief-links";
 type Context = { params: Promise<{ id: string }> };
 export async function POST(request: NextRequest, { params }: Context) {
   try {
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     const origin = request.nextUrl.origin;
     return NextResponse.json({
       builderUrl: `${origin}/review?id=${encodeURIComponent(id)}&token=${encodeURIComponent(brief.builderToken)}`,
-      clientUrl: `${origin}/c/${encodeURIComponent(brief.clientToken)}?id=${encodeURIComponent(id)}`,
+      clientUrl: `${origin}${clientBriefPath(brief.id, brief.clientToken)}`,
     });
   } catch (error) { return errorResponse(error, isConfigurationError(error) ? 503 : 500); }
 }

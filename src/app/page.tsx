@@ -140,9 +140,9 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+              <div className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-xs font-medium text-muted-foreground  shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
                 <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-65" />
+                  <span className="absolute inline-flex h-full w-full  rounded-full bg-accent opacity-65" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
                 </span>
                 <ShieldCheck className="h-3.5 w-3.5 text-[#a79bff]" aria-hidden="true" />
@@ -325,7 +325,7 @@ export default function LandingPage() {
                   {EVIDENCE_ITEMS.map((item) => (
                     <li
                       key={item.status}
-                      className="glass-panel flex flex-col gap-2 rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:flex-row sm:items-center sm:justify-between"
+                      className="glass-panel flex flex-col gap-2 rounded-2xl p-4 transition-colors duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <StatusBadge status={item.status} />
                       <span className="text-sm text-muted-foreground sm:text-right">

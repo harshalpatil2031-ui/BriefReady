@@ -14,6 +14,7 @@ import {
   EyeOff,
   Plus,
   Quote,
+  ScanText,
   RotateCcw,
   Trash2,
 } from "lucide-react";
@@ -26,22 +27,27 @@ import {
   type SharedAssumption,
 } from "@/lib/contract";
 import {
-  DEFAULT_SHARED_ASSUMPTIONS,
   deriveExcludedInV1,
-  loadActiveBrief,
+  loadStoredBrief,
   loadReviewPayload,
   saveActiveBrief,
   saveReviewPayload,
 } from "@/lib/demo-store";
 import { loadLiveSession, saveLiveSession } from "@/lib/brief-session";
-import { SAMPLE_BAKERY_PREVIEW } from "@/lib/sample-bakery";
+import { getBriefAssumptions } from "@/lib/brief-view";
+import { clientBriefPath } from "@/lib/brief-links";
 import { Button, buttonVariants } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { StatusBadge } from "./ui/status-badge";
 import { cn } from "@/lib/utils";
+import { WorkspaceKicker } from "./workspace-kicker";
 
 const EFFORT_CYCLE: EffortLabel[] = ["fastest", "standard", "adds_time_cost"];
+const EMPTY_BRIEF: CreateBriefResponse = {
+  briefId: "", projectTitle: "", mode: "live", createdAt: "",
+  messages: [], vagueWords: [], evidence: [], plans: [], questions: [],
+};
 
 function normalizeRanks(questions: ReviewQuestion[]): ReviewQuestion[] {
   return questions.map((q, index) => ({ ...q, rank: index + 1 }));
@@ -49,14 +55,12 @@ function normalizeRanks(questions: ReviewQuestion[]): ReviewQuestion[] {
 
 export function BuilderReviewWorkspace() {
   const [hydrated, setHydrated] = useState(false);
-  const [brief, setBrief] = useState<CreateBriefResponse>(SAMPLE_BAKERY_PREVIEW);
-  const [selectedPlanId, setSelectedPlanId] = useState<string>("plan-b");
-  const [questions, setQuestions] = useState<ReviewQuestion[]>(
-    normalizeRanks(SAMPLE_BAKERY_PREVIEW.questions)
-  );
-  const [sharedAssumptions, setSharedAssumptions] = useState<SharedAssumption[]>(
-    DEFAULT_SHARED_ASSUMPTIONS
-  );
+  const [isEmpty, setIsEmpty] = useState(false);
+  const [brief, setBrief] = useState<CreateBriefResponse>(EMPTY_BRIEF);
+  const [selectedPlanId, setSelectedPlanId] = useState<string>("");
+  const [questions, setQuestions] = useState<ReviewQuestion[]>([]);
+  const [sharedAssumptions, setSharedAssumptions] = useState<SharedAssumption[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [expandedQuotes, setExpandedQuotes] = useState<Record<string, boolean>>({});
   const [savedPayload, setSavedPayload] = useState<BuilderReviewPayload | null>(null);
   const [copiedJson, setCopiedJson] = useState(false);
@@ -75,7 +79,19 @@ export function BuilderReviewWorkspace() {
       const urlToken = params.get("token");
       const storedSession = loadLiveSession();
       const targetId = urlId ?? storedSession?.briefId;
-      const targetToken = urlToken ?? storedSession?.builderToken;
+      const targetToken = urlToken ?? (targetId === storedSession?.briefId ? storedSession?.builderToken : undefined);
+
+      if ((urlId || urlToken) && (!targetId || !targetToken)) {
+        setLoadError("This review link is incomplete. Open the full builder link or start a new brief.");
+        setHydrated(true);
+        return;
+      }
+
+      if (storedSession && !targetToken) {
+        setLoadError("This browser has a client view open. Use the builder link to open its review.");
+        setHydrated(true);
+        return;
+      }
 
       if (targetId && targetToken) {
         try {
@@ -87,8 +103,9 @@ export function BuilderReviewWorkspace() {
             if (cancelled) return;
             const liveBrief: CreateBriefResponse = {
               briefId: data.id,
+              builderToken: targetToken,
               projectTitle: data.projectTitle,
-              mode: "live",
+              mode: loadStoredBrief()?.briefId === data.id ? loadStoredBrief()!.mode : "live",
               createdAt: data.createdAt,
               messages: data.messages ?? [],
               vagueWords: data.vagueWords ?? [],
@@ -99,28 +116,44 @@ export function BuilderReviewWorkspace() {
             saveLiveSession({
               briefId: data.id,
               builderToken: targetToken,
-              clientToken: storedSession?.clientToken,
+              clientToken: storedSession && storedSession.briefId === data.id ? storedSession.clientToken : undefined,
             });
             saveActiveBrief(liveBrief);
             setBuilderToken(targetToken);
             setBrief(liveBrief);
-            setSelectedPlanId(liveBrief.plans[1]?.id ?? liveBrief.plans[0]?.id ?? "");
+            setSelectedPlanId(liveBrief.plans.some((plan) => plan.id === data.selectedPlanId) ? data.selectedPlanId : liveBrief.plans[1]?.id ?? liveBrief.plans[0]?.id ?? "");
             setQuestions(normalizeRanks(liveBrief.questions));
+            setSharedAssumptions(Array.isArray(data.sharedAssumptions) ? data.sharedAssumptions : getBriefAssumptions(liveBrief));
             if (storedSession?.clientToken && storedSession.briefId === data.id) {
               setClientShareUrl(
-                `${window.location.origin}/c/${encodeURIComponent(storedSession.clientToken)}?id=${encodeURIComponent(data.id)}`
+                `${window.location.origin}${clientBriefPath(data.id, storedSession.clientToken)}`
               );
             }
             setHydrated(true);
             return;
           }
         } catch {
-          // Fall back gracefully to local demo state
+          // Report the failed load without replacing the requested brief.
         }
+        if (!cancelled) {
+          setLoadError("Could not load this brief. Check the link or retry the request.");
+          setHydrated(true);
+        }
+        return;
       }
 
       if (cancelled) return;
-      const active = loadActiveBrief();
+      const active = loadStoredBrief();
+      if (!active) {
+        setIsEmpty(true);
+        setHydrated(true);
+        return;
+      }
+      if (active.mode === "live" || active.builderToken) {
+        setLoadError("Open this brief from History or use its original builder link to continue.");
+        setHydrated(true);
+        return;
+      }
       setBrief(active);
       const existing = loadReviewPayload(active.briefId);
       if (existing) {
@@ -131,7 +164,7 @@ export function BuilderReviewWorkspace() {
       } else {
         setSelectedPlanId(active.plans[1]?.id ?? active.plans[0]?.id ?? "");
         setQuestions(normalizeRanks(active.questions));
-        setSharedAssumptions(DEFAULT_SHARED_ASSUMPTIONS);
+        setSharedAssumptions(getBriefAssumptions(active));
       }
       setHydrated(true);
     }
@@ -281,12 +314,13 @@ export function BuilderReviewWorkspace() {
     setSavedPayload(null);
   }
 
-  function handleResetSample() {
-    setQuestions(normalizeRanks(brief.questions));
-    setSharedAssumptions(DEFAULT_SHARED_ASSUMPTIONS);
-    setSelectedPlanId(brief.plans[1]?.id ?? brief.plans[0]?.id ?? "");
-    setSavedPayload(null);
-    setStatusMessage("Reset review back to analyzed sample questions.");
+  function handleResetDraft() {
+    const saved = loadReviewPayload(brief.briefId);
+    setQuestions(normalizeRanks(saved?.questions ?? brief.questions));
+    setSharedAssumptions(saved?.sharedAssumptions ?? getBriefAssumptions(brief));
+    setSelectedPlanId(saved?.selectedPlanId ?? brief.plans[1]?.id ?? brief.plans[0]?.id ?? "");
+    setSavedPayload(saved);
+    setStatusMessage("Restored this brief's last saved review or analyzed questions.");
   }
 
   async function handleApproveReview() {
@@ -306,7 +340,7 @@ export function BuilderReviewWorkspace() {
     };
     saveReviewPayload(payload);
 
-    if (builderToken && brief.mode === "live") {
+    if (builderToken) {
       setIsSaving(true);
       try {
         const res = await fetch(
@@ -322,6 +356,8 @@ export function BuilderReviewWorkspace() {
               evidence: brief.evidence,
               plans: brief.plans,
               selectedOptionIds,
+              selectedPlanId,
+              sharedAssumptions,
             }),
           }
         );
@@ -330,7 +366,7 @@ export function BuilderReviewWorkspace() {
           setStatusMessage(
             `Could not save review to server (HTTP ${res.status}). Kept a local copy instead.`
           );
-          setSavedPayload(payload);
+          setSavedPayload(null);
           return;
         }
 
@@ -346,16 +382,23 @@ export function BuilderReviewWorkspace() {
             clientUrl?: string;
             builderUrl?: string;
           };
-          if (shareData.clientUrl) {
-            setClientShareUrl(shareData.clientUrl);
+          if (!shareData.clientUrl) {
+            setSavedPayload(null);
+            setStatusMessage("Review saved, but the client link was missing. Please retry.");
+            return;
           }
+          setClientShareUrl(shareData.clientUrl);
+        } else {
+          setSavedPayload(null);
+          setStatusMessage(`Review saved, but the share link could not be created (HTTP ${shareRes.status}). Please retry.`);
+          return;
         }
 
         setSavedPayload(payload);
         setStatusMessage("Review saved to Supabase and client share link is ready.");
       } catch {
-        setSavedPayload(payload);
-        setStatusMessage("Server unreachable. Review was saved locally.");
+        setSavedPayload(null);
+        setStatusMessage("Server unreachable. Your edits remain on this page; please retry.");
       } finally {
         setIsSaving(false);
       }
@@ -388,10 +431,25 @@ export function BuilderReviewWorkspace() {
     }
   }
 
+  if (!hydrated) return <p role="status" className="text-sm text-muted-foreground">Loading brief review…</p>;
+  if (loadError) return <div role="alert" className="space-y-3"><p>{loadError}</p><Link href="/new" className="text-accent underline">Back to request entry</Link></div>;
+  if (isEmpty) return (
+    <section className="workspace-hero space-y-4 text-center">
+      <WorkspaceKicker icon={ScanText}>Builder review</WorkspaceKicker>
+      <h1 className="font-serif text-3xl tracking-tight text-foreground sm:text-4xl">No brief created yet</h1>
+      <p className="mx-auto max-w-lg text-muted-foreground">Start a brief to compare plans and prepare client questions, or load the bakery example to explore the workflow.</p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link href="/new" className={buttonVariants({ variant: "default" })}>Start a brief</Link>
+        <Link href="/new?demo=bakery" className={buttonVariants({ variant: "outline" })}>Try bakery demo</Link>
+      </div>
+    </section>
+  );
+
   return (
     <div className="space-y-8">
       {/* Header bar */}
-      <div className="space-y-3">
+      <div className="workspace-hero space-y-3">
+        <WorkspaceKicker icon={ScanText}>Brief workspace · 02</WorkspaceKicker>
         <Link
           href="/new"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
@@ -408,7 +466,7 @@ export function BuilderReviewWorkspace() {
               </h1>
               <Badge variant={brief.mode === "demo" ? "warning" : "accent"}>
                 {brief.mode === "demo"
-                  ? "Demo mode · Example data"
+                  ? "Demo analysis · Local rules"
                   : "Live analysis"}
               </Badge>
             </div>
@@ -426,7 +484,7 @@ export function BuilderReviewWorkspace() {
             type="button"
             variant="outline"
             size="sm"
-            onClick={handleResetSample}
+            onClick={handleResetDraft}
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Reset draft
@@ -940,8 +998,8 @@ export function BuilderReviewWorkspace() {
           <CardHeader className="pb-3">
             <CardTitle>Ready to share with client?</CardTitle>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Confirming saves the outgoing review payload locally using the
-              shared contract. Live client links arrive in Issues #7 and #8.
+              Save your reviewed questions to create the client link. Local demo
+              previews remain in this browser.
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -961,7 +1019,7 @@ export function BuilderReviewWorkspace() {
                     href={clientShareUrl ?? "/c/demo"}
                     className={cn(buttonVariants({ variant: "outline" }))}
                   >
-                    Open client link
+                    {clientShareUrl ? "Open client link" : "Preview this brief locally"}
                   </Link>
                   {clientShareUrl && (
                     <Button
@@ -984,6 +1042,17 @@ export function BuilderReviewWorkspace() {
                 </>
               )}
             </div>
+
+            {savedPayload && clientShareUrl && (
+              <div className="space-y-1.5">
+                <label htmlFor="brief-client-link" className="text-xs font-medium text-foreground">Client link for {brief.projectTitle}</label>
+                <input id="brief-client-link" readOnly value={clientShareUrl} onFocus={(event) => event.currentTarget.select()} className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs text-foreground" />
+                <p className="text-xs text-muted-foreground">This link opens the saved client view for this brief.</p>
+              </div>
+            )}
+            {savedPayload && !clientShareUrl && !builderToken && (
+              <p className="text-xs text-muted-foreground">This local preview works in this browser only. Save a live brief to generate a shareable link.</p>
+            )}
 
             {savedPayload && (
               <details className="rounded-lg border border-border bg-surface p-3 text-xs">

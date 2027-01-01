@@ -18,8 +18,10 @@ interface Sparkle {
 const SPARKLE_COLORS = ["#ffffff", "#c5bdff", "#38bdf8", "#6ee7b7", "#fde68a"];
 
 /**
- * Glittery shimmering arrow & trailing stardust sparkles for fine-pointer desktop screens.
- * Never blocks clicks (pointer-events: none) and disables automatically for touch/reduced motion.
+ * Optimized glittery arrow & stardust sparkles for fine-pointer desktop screens.
+ * - Starts/stops its rAF loop on demand (0% CPU when the cursor is idle!)
+ * - Renders at 1x CSS pixels with no expensive canvas shadowBlur
+ * - Automatically disabled on touch devices and prefers-reduced-motion
  */
 export function GlitterCursor() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -38,10 +40,10 @@ export function GlitterCursor() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let width = window.innerWidth;
     let height = window.innerHeight;
     let rafId = 0;
+    let running = false;
 
     const pos = { x: -100, y: -100 };
     const lastEmit = { x: -100, y: -100 };
@@ -52,58 +54,10 @@ export function GlitterCursor() {
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      canvas.width = width;
+      canvas.height = height;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const emit = (x: number, y: number, count: number, boost = 1) => {
-      for (let i = 0; i < count; i++) {
-        if (sparkles.length > 90) sparkles.shift();
-        const angle = Math.random() * Math.PI * 2;
-        const speed = (Math.random() * 1.15 + 0.25) * boost;
-        sparkles.push({
-          x: x + (Math.random() - 0.5) * 6,
-          y: y + (Math.random() - 0.5) * 6,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.35,
-          size: Math.random() * 3.8 + 1.8,
-          life: 0,
-          maxLife: Math.random() * 26 + 22,
-          rotation: Math.random() * Math.PI,
-          spin: (Math.random() - 0.5) * 0.16,
-          color:
-            SPARKLE_COLORS[Math.floor(Math.random() * SPARKLE_COLORS.length)],
-        });
-      }
-    };
-
-    const onMove = (e: PointerEvent) => {
-      pos.x = e.clientX;
-      pos.y = e.clientY;
-      visible = true;
-
-      const target = e.target as HTMLElement | null;
-      hoveringInteractive = Boolean(
-        target?.closest("a, button, [role='tab'], [role='radio'], input, textarea, label")
-      );
-
-      const moved = Math.hypot(pos.x - lastEmit.x, pos.y - lastEmit.y);
-      if (moved > 8) {
-        emit(pos.x + 2, pos.y + 2, hoveringInteractive ? 2 : 1, hoveringInteractive ? 1.25 : 0.9);
-        lastEmit.x = pos.x;
-        lastEmit.y = pos.y;
-      }
-    };
-
-    const onDown = (e: PointerEvent) => {
-      emit(e.clientX, e.clientY, 10, 1.9);
-    };
-
-    const onLeave = () => {
-      visible = false;
     };
 
     const drawStar = (s: Sparkle, alpha: number) => {
@@ -112,11 +66,9 @@ export function GlitterCursor() {
       ctx.rotate(s.rotation);
       ctx.globalAlpha = alpha;
       ctx.fillStyle = s.color;
-      ctx.shadowColor = s.color;
-      ctx.shadowBlur = 8;
 
       const outer = s.size;
-      const inner = s.size * 0.32;
+      const inner = s.size * 0.34;
       ctx.beginPath();
       for (let i = 0; i < 8; i++) {
         const radius = i % 2 === 0 ? outer : inner;
@@ -131,11 +83,14 @@ export function GlitterCursor() {
       ctx.restore();
     };
 
+    const startLoop = () => {
+      if (running) return;
+      running = true;
+      rafId = window.requestAnimationFrame(loop);
+    };
+
     const loop = () => {
       ctx.clearRect(0, 0, width, height);
-
-      arrow.style.opacity = visible ? "1" : "0";
-      arrow.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) scale(${hoveringInteractive ? 1.15 : 1})`;
 
       for (let i = sparkles.length - 1; i >= 0; i--) {
         const s = sparkles[i];
@@ -146,15 +101,82 @@ export function GlitterCursor() {
         }
         s.x += s.vx;
         s.y += s.vy;
-        s.vy += 0.02;
+        s.vy += 0.025;
         s.rotation += s.spin;
 
         const progress = s.life / s.maxLife;
-        const alpha = progress < 0.2 ? progress / 0.2 : 1 - (progress - 0.2) / 0.8;
-        drawStar(s, Math.max(0, alpha * 0.95));
+        const alpha =
+          progress < 0.2 ? progress / 0.2 : 1 - (progress - 0.2) / 0.8;
+        drawStar(s, Math.max(0, alpha * 0.92));
       }
 
-      rafId = window.requestAnimationFrame(loop);
+      if (sparkles.length > 0) {
+        rafId = window.requestAnimationFrame(loop);
+      } else {
+        running = false;
+      }
+    };
+
+    const emit = (x: number, y: number, count: number, boost = 1) => {
+      for (let i = 0; i < count; i++) {
+        if (sparkles.length > 42) sparkles.shift();
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (Math.random() * 1.1 + 0.25) * boost;
+        sparkles.push({
+          x: x + (Math.random() - 0.5) * 6,
+          y: y + (Math.random() - 0.5) * 6,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.3,
+          size: Math.random() * 3.4 + 1.8,
+          life: 0,
+          maxLife: Math.random() * 20 + 18,
+          rotation: Math.random() * Math.PI,
+          spin: (Math.random() - 0.5) * 0.14,
+          color:
+            SPARKLE_COLORS[Math.floor(Math.random() * SPARKLE_COLORS.length)],
+        });
+      }
+      startLoop();
+    };
+
+    const onMove = (e: PointerEvent) => {
+      pos.x = e.clientX;
+      pos.y = e.clientY;
+      visible = true;
+
+      const target = e.target as HTMLElement | null;
+      hoveringInteractive = Boolean(
+        target?.closest(
+          "a, button, [role='tab'], [role='radio'], input, textarea, label"
+        )
+      );
+
+      // Update arrow transform directly on pointermove (no idle rAF cost)
+      arrow.style.opacity = "1";
+      arrow.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) scale(${hoveringInteractive ? 1.14 : 1})`;
+
+      const moved = Math.hypot(pos.x - lastEmit.x, pos.y - lastEmit.y);
+      if (moved > 14) {
+        emit(
+          pos.x + 2,
+          pos.y + 2,
+          1,
+          hoveringInteractive ? 1.2 : 0.9
+        );
+        lastEmit.x = pos.x;
+        lastEmit.y = pos.y;
+      }
+    };
+
+    const onDown = (e: PointerEvent) => {
+      emit(e.clientX, e.clientY, 7, 1.75);
+    };
+
+    const onLeave = () => {
+      if (visible) {
+        visible = false;
+        arrow.style.opacity = "0";
+      }
     };
 
     resize();
@@ -163,7 +185,6 @@ export function GlitterCursor() {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerleave", onLeave);
-    rafId = window.requestAnimationFrame(loop);
 
     return () => {
       document.documentElement.classList.remove("has-glitter-cursor");
@@ -182,11 +203,11 @@ export function GlitterCursor() {
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
-      {/* Custom iridescent glittery arrow overlay */}
+      {/* Custom iridescent glittery arrow */}
       <div
         ref={arrowRef}
         style={{ opacity: 0 }}
-        className="absolute left-0 top-0 -ml-[2px] -mt-[2px] will-change-transform transition-[opacity,scale] duration-150"
+        className="absolute left-0 top-0 -ml-[2px] -mt-[2px] will-change-transform transition-opacity duration-150"
       >
         <svg
           width="24"
@@ -194,7 +215,6 @@ export function GlitterCursor() {
           viewBox="0 0 24 24"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="drop-shadow-[0_0_8px_rgba(139,124,255,0.9)]"
         >
           <defs>
             <linearGradient

@@ -72,7 +72,7 @@ export function JourneyPreview() {
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
           </div>
           <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 " />
             <span>Crumb &amp; Hearth Bakery · Fictional sample</span>
           </div>
           <Badge variant={active === "approved" ? "accent" : "mono"}>
