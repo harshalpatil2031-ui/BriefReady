@@ -43,7 +43,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap backdrop-blur-md transition-transform duration-200 hover:scale-[1.03]",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap  transition-transform duration-200 hover:scale-[1.03]",
         STATUS_STYLE[status],
         className
       )}

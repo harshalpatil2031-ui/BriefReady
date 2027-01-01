@@ -11,7 +11,7 @@ import {
   type ScopeVersionSnapshot,
   type SharedAssumption,
 } from "./contract";
-import { SAMPLE_BAKERY_PREVIEW } from "./sample-bakery";
+import { rememberBrief, updateBriefHistory, type HistoryEntry } from "./brief-history";
 
 const ACTIVE_BRIEF_KEY = "briefready.activeBrief.v1";
 const REVIEW_PAYLOAD_KEY = "briefready.reviewPayload.v1";
@@ -65,6 +65,7 @@ export function deriveExcludedInV1(questions: ReviewQuestion[]): string[] {
 
 export function saveActiveBrief(brief: CreateBriefResponse): void {
   if (typeof window === "undefined") return;
+  rememberBrief(brief);
   try {
     window.localStorage.setItem(ACTIVE_BRIEF_KEY, JSON.stringify(brief));
   } catch {
@@ -72,19 +73,35 @@ export function saveActiveBrief(brief: CreateBriefResponse): void {
   }
 }
 
-export function loadActiveBrief(): CreateBriefResponse {
-  if (typeof window === "undefined") return SAMPLE_BAKERY_PREVIEW;
+export function loadStoredBrief(): CreateBriefResponse | null {
+  if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(ACTIVE_BRIEF_KEY);
-    if (!raw) return SAMPLE_BAKERY_PREVIEW;
+    if (!raw) return null;
     const parsed = CreateBriefResponseSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : SAMPLE_BAKERY_PREVIEW;
+    return parsed.success ? parsed.data : null;
   } catch {
-    return SAMPLE_BAKERY_PREVIEW;
+    return null;
   }
 }
 
+export function restoreHistoryEntry(entry: HistoryEntry): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(REVIEW_PAYLOAD_KEY);
+    window.localStorage.removeItem(CLIENT_APPROVAL_KEY);
+    window.localStorage.removeItem(V2_DRAFT_KEY);
+  } catch {
+    return;
+  }
+  saveActiveBrief(entry.brief);
+  if (entry.review) saveReviewPayload(entry.review);
+  if (entry.approval) saveClientApproval(entry.approval);
+  if (entry.v2) saveV2Draft(entry.v2);
+}
+
 export function saveReviewPayload(payload: BuilderReviewPayload): void {
+  updateBriefHistory(payload.briefId, { review: payload });
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(REVIEW_PAYLOAD_KEY, JSON.stringify(payload));
@@ -107,6 +124,7 @@ export function loadReviewPayload(briefId: string): BuilderReviewPayload | null 
 }
 
 export function saveClientApproval(approval: ClientApprovalPayload): void {
+  updateBriefHistory(approval.briefId, { approval });
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(CLIENT_APPROVAL_KEY, JSON.stringify(approval));
@@ -179,7 +197,7 @@ export function buildV1Snapshot(
 
     const chosenOpt = ans?.selectedOptionId
       ? q.options.find((o) => o.id === ans.selectedOptionId)
-      : q.options.find((o) => o.preselected);
+      : undefined;
 
     if (chosenOpt) {
       confirmedScope.push({
@@ -203,38 +221,20 @@ export function buildV1Snapshot(
     version: 1,
     status: "approved",
     createdAt: approval?.approvedAt ?? brief.createdAt,
-    approvedBy: approval?.clientName ?? "Ananya (Sample v1)",
+    approvedBy: approval?.clientName,
     confirmedScope,
     notIncluded:
       notIncluded.length > 0
         ? Array.from(new Set(notIncluded))
-        : ["Online card/UPI checkout", "Delivery tracking dashboard"],
+        : [],
     openDecisions:
       openDecisions.length > 0
         ? openDecisions
-        : ["Local delivery zones and flat fee (decide later)"],
-    whoProvidesWhat: [
-      {
-        id: "wpw-client-1",
-        owner: "Client",
-        text: "Final logo PDF, menu prices, and shop pickup hours",
-      },
-      {
-        id: "wpw-client-2",
-        owner: "Client",
-        text: "Approval of photos, copy, and domain account login",
-      },
-      {
-        id: "wpw-builder-1",
-        owner: "Builder",
-        text: "Responsive website, pickup request flow, and launch walkthrough",
-      },
-    ],
-    whatDoneLooksLike: [
-      "Pages load cleanly on phone and desktop screens with keyboard navigation.",
-      "Customers can view the menu, photos, location, and send a pickup request.",
-      "All approved scope items match the exact choices recorded in v1.",
-    ],
+        : [],
+    whoProvidesWhat: confirmedScope
+      .filter((item) => /\b(provides?|supplies|responsible|owns|handles)\b/i.test(item.text) && /\b(client|builder|team)\b/i.test(item.text))
+      .map((item) => ({ ...item, id: `owner-${item.id}`, owner: /\bclient\b/i.test(item.text) ? "Client" : "Builder" })),
+    whatDoneLooksLike: confirmedScope.map((item) => `Verify the delivered work matches: ${item.text}`),
   };
 }
 
@@ -298,20 +298,24 @@ export function createProposedV2(
 }
 
 export function saveV2Draft(snapshot: ScopeVersionSnapshot): void {
-  if (typeof window === "undefined") return;
+  const active = loadStoredBrief();
+  if (!active || typeof window === "undefined") return;
+  updateBriefHistory(active.briefId, { v2: snapshot });
   try {
-    window.localStorage.setItem(V2_DRAFT_KEY, JSON.stringify(snapshot));
+    window.localStorage.setItem(V2_DRAFT_KEY, JSON.stringify({ briefId: active.briefId, snapshot }));
   } catch {
     // Ignore storage errors in demo mode
   }
 }
 
-export function loadV2Draft(): ScopeVersionSnapshot | null {
+export function loadV2Draft(briefId: string): ScopeVersionSnapshot | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(V2_DRAFT_KEY);
     if (!raw) return null;
-    const parsed = ScopeVersionSnapshotSchema.safeParse(JSON.parse(raw));
+    const stored = JSON.parse(raw);
+    if (stored?.briefId !== briefId) return null;
+    const parsed = ScopeVersionSnapshotSchema.safeParse(stored.snapshot);
     return parsed.success ? parsed.data : null;
   } catch {
     return null;
@@ -319,6 +323,8 @@ export function loadV2Draft(): ScopeVersionSnapshot | null {
 }
 
 export function clearV2Draft(): void {
+  const active = loadStoredBrief();
+  if (active) updateBriefHistory(active.briefId, { v2: undefined });
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(V2_DRAFT_KEY);

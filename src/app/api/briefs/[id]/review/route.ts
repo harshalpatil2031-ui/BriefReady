@@ -24,7 +24,7 @@ export async function PUT(request: NextRequest, { params }: Context) {
     brief.selectedOptionIds = parsed.data.selectedOptionIds;
     BriefRecordSchema.parse(brief);
     await updateBrief(brief);
-    await saveBuilderChoices(id, parsed.data.selectedOptionIds);
+    await saveBuilderChoices(id, parsed.data.selectedOptionIds, { selectedPlanId: parsed.data.selectedPlanId, sharedAssumptions: parsed.data.sharedAssumptions });
     return NextResponse.json({ saved: true, questions: brief.questions, evidence: brief.evidence, plans: brief.plans });
   } catch (error) { return errorResponse(error, isConfigurationError(error) ? 503 : 500); }
 }

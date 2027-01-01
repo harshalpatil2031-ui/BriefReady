@@ -3,15 +3,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold tracking-[-0.01em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45 cursor-pointer active:scale-[0.98]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold tracking-[-0.01em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45 cursor-pointer active:scale-[0.98]",
   {
     variants: {
       variant: {
         default: "btn-luminous",
         secondary:
-          "bg-white/[0.1] text-foreground border border-white/15 backdrop-blur-md hover:bg-white/[0.16] hover:border-white/25",
+          "bg-white/[0.1] text-foreground border border-white/15  hover:bg-white/[0.16] hover:border-white/25",
         outline:
-          "border border-white/16 bg-white/[0.04] text-foreground backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:bg-white/[0.1] hover:border-white/28 hover:-translate-y-0.5",
+          "border border-white/16 bg-white/[0.04] text-foreground  shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:bg-white/[0.1] hover:border-white/28 hover:-translate-y-0.5",
         ghost:
           "text-muted-foreground hover:bg-white/[0.08] hover:text-foreground",
         destructive:

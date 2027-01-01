@@ -26,15 +26,18 @@ export async function createBrief(record: Omit<BriefRecord, "id" | "builderToken
 }
 
 export async function getBrief(id: string): Promise<BriefRecord | null> {
-  const { data, error } = await db().from("briefs").select("*").eq("id", id).maybeSingle();
+  const database = db();
+  const [{ data, error }, { data: versions, error: versionError }, { data: choices, error: choiceError }] = await Promise.all([
+    database.from("briefs").select("*").eq("id", id).maybeSingle(),
+    database.from("brief_versions").select("payload").eq("brief_id", id).order("version_number", { ascending: true }),
+    database.from("review_choices").select("choices").eq("brief_id", id).maybeSingle(),
+  ]);
   if (error) throw error;
   if (!data) return null;
-  const { data: versions, error: versionError } = await db().from("brief_versions").select("payload").eq("brief_id", id).order("version_number", { ascending: true });
   if (versionError) throw versionError;
-  const { data: choices, error: choiceError } = await db().from("review_choices").select("choices").eq("brief_id", id).maybeSingle();
   if (choiceError) throw choiceError;
   const savedChoices = choices?.choices && typeof choices.choices === "object" ? choices.choices as Record<string, unknown> : {};
-  return BriefRecordSchema.parse({ id: data.id, projectTitle: data.project_title, rawText: data.raw_text, inputMode: data.input_mode, messages: data.messages, evidence: data.evidence, vagueWords: data.vague_words, plans: data.plans, questions: data.questions, answers: data.answers ?? [], selectedOptionIds: Array.isArray(savedChoices.builderSelectedOptionIds) ? savedChoices.builderSelectedOptionIds : [], versions: (versions ?? []).map((row) => row.payload), builderToken: data.builder_token, clientToken: data.client_token, createdAt: data.created_at });
+  return BriefRecordSchema.parse({ id: data.id, projectTitle: data.project_title, rawText: data.raw_text, inputMode: data.input_mode, messages: data.messages, evidence: data.evidence, vagueWords: data.vague_words, plans: data.plans, questions: data.questions, answers: data.answers ?? [], selectedOptionIds: Array.isArray(savedChoices.builderSelectedOptionIds) ? savedChoices.builderSelectedOptionIds : [], selectedPlanId: savedChoices.selectedPlanId, sharedAssumptions: savedChoices.sharedAssumptions, versions: (versions ?? []).map((row) => row.payload), builderToken: data.builder_token, clientToken: data.client_token, createdAt: new Date(data.created_at).toISOString() });
 }
 
 export function canAccess(record: BriefRecord, token: string | null | undefined, role: "builder" | "client") {
@@ -72,10 +75,10 @@ export async function replaceAnswers(record: BriefRecord) {
   if (choiceError) throw choiceError;
 }
 
-export async function saveBuilderChoices(id: string, selectedOptionIds: string[]) {
+export async function saveBuilderChoices(id: string, selectedOptionIds: string[], review?: Pick<BriefRecord, "selectedPlanId" | "sharedAssumptions">) {
   const { data } = await db().from("review_choices").select("choices").eq("brief_id", id).maybeSingle();
   const prior = data?.choices && typeof data.choices === "object" ? data.choices as Record<string, unknown> : {};
-  const { error } = await db().from("review_choices").upsert({ brief_id: id, choices: { ...prior, builderSelectedOptionIds: selectedOptionIds }, updated_at: new Date().toISOString() });
+  const { error } = await db().from("review_choices").upsert({ brief_id: id, choices: { ...prior, builderSelectedOptionIds: selectedOptionIds, ...review }, updated_at: new Date().toISOString() });
   if (error) throw error;
 }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -22,12 +23,13 @@ import {
 } from "@/lib/contract";
 import {
   formatNumberedQuestionsForChat,
-  loadActiveBrief,
+  loadStoredBrief,
   loadClientApproval,
   loadReviewPayload,
   saveClientApproval,
 } from "@/lib/demo-store";
-import { SAMPLE_BAKERY_PREVIEW } from "@/lib/sample-bakery";
+import type { BriefVersion } from "@/lib/contract";
+import { PendingVersionApproval } from "./pending-version-approval";
 import { BrandMark } from "./brand-mark";
 import { Button, buttonVariants } from "./ui/button";
 import { Badge } from "./ui/badge";
@@ -55,17 +57,14 @@ function buildInitialAnswers(questions: ReviewQuestion[]): Record<string, Client
 }
 
 export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
+  const router = useRouter();
   const [hydrated, setHydrated] = useState(false);
   const [invalidLink, setInvalidLink] = useState(false);
-  const [briefId, setBriefId] = useState(SAMPLE_BAKERY_PREVIEW.briefId);
-  const [projectTitle, setProjectTitle] = useState(SAMPLE_BAKERY_PREVIEW.projectTitle);
-  const [questions, setQuestions] = useState<ReviewQuestion[]>(
-    SAMPLE_BAKERY_PREVIEW.questions
-  );
-  const [mode, setMode] = useState<"demo" | "live">("demo");
-  const [answers, setAnswers] = useState<Record<string, ClientAnswer>>(() =>
-    buildInitialAnswers(SAMPLE_BAKERY_PREVIEW.questions)
-  );
+  const [briefId, setBriefId] = useState("");
+  const [projectTitle, setProjectTitle] = useState("");
+  const [questions, setQuestions] = useState<ReviewQuestion[]>([]);
+  const [mode, setMode] = useState<"demo" | "live">("live");
+  const [answers, setAnswers] = useState<Record<string, ClientAnswer>>({});
   const [clientName, setClientName] = useState("");
   const [approvalConfirmed, setApprovalConfirmed] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -74,6 +73,8 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
   const [approvedRecord, setApprovedRecord] =
     useState<ClientApprovalPayload | null>(null);
   const [copiedChat, setCopiedChat] = useState(false);
+  const [pendingVersion, setPendingVersion] = useState<BriefVersion | null>(null);
+  const [previousVersion, setPreviousVersion] = useState<BriefVersion | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -103,6 +104,14 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
           setQuestions(liveQuestions);
           setMode("live");
 
+          const latest = Array.isArray(data.versions) ? data.versions.at(-1) as BriefVersion | undefined : undefined;
+          if (latest && latest.versionNumber > 1 && latest.status === "pending") {
+            setPendingVersion(latest);
+            setPreviousVersion([...data.versions].reverse().find((v: BriefVersion) => v.status === "approved") ?? null);
+            setHydrated(true);
+            return;
+          }
+
           const latestApproved = Array.isArray(data.versions)
             ? [...data.versions].reverse().find((v: { status?: string }) => v.status === "approved")
             : undefined;
@@ -123,7 +132,7 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
             setAnswers(buildInitialAnswers(liveQuestions));
           }
 
-          if (latestApproved && latestApproved.versionNumber === 1) {
+          if (latestApproved) {
             setClientName(latestApproved.approvedBy ?? "Client");
             setApprovalConfirmed(true);
             setApprovedRecord({
@@ -150,17 +159,18 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
         }
       }
 
-      const active = loadActiveBrief();
-      const isDemoToken =
-        token === "demo" || token === active.briefId || token === "demo-crumb-hearth";
+      const active = loadStoredBrief();
+      const isDemoToken = active?.mode === "demo" && !active.builderToken && (token === "demo" || token === active.briefId);
 
-      if (!isDemoToken) {
+      if (!active || !isDemoToken) {
         if (!cancelled) {
           setInvalidLink(true);
           setHydrated(true);
         }
         return;
       }
+
+      setMode("demo");
 
       const review = loadReviewPayload(active.briefId);
       const activeQuestions = review?.questions ?? active.questions;
@@ -294,7 +304,7 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
     }
   }
 
-  async function submitApproval(forceDemo = false) {
+  async function submitApproval() {
     setValidationError(null);
     setSubmitError(null);
 
@@ -302,7 +312,7 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
       token,
       briefId,
       projectTitle,
-      mode: forceDemo ? ("demo" as const) : mode,
+      mode,
       version: 1,
       clientName,
       approvalConfirmed: approvalConfirmed ? (true as const) : undefined,
@@ -330,10 +340,11 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
 
     setIsSubmitting(true);
     try {
-      if (forceDemo || mode === "demo") {
+      if (mode === "demo") {
         await new Promise((resolve) => setTimeout(resolve, 600));
         saveClientApproval(parsed.data);
         setApprovedRecord(parsed.data);
+        router.replace("/summary");
         return;
       }
 
@@ -398,6 +409,7 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
       };
       saveClientApproval(liveApproved);
       setApprovedRecord(liveApproved);
+      router.replace(`/summary?id=${encodeURIComponent(briefId)}&token=${encodeURIComponent(token)}&role=client`);
     } catch {
       setSubmitError(
         "Could not reach the server. Your answers, name, and meaning-check notes are preserved — please try again."
@@ -409,7 +421,7 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
 
   // Minimal client-friendly header
   const header = (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/95 ">
       <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
         <div className="flex items-center gap-2 font-semibold text-foreground">
           <BrandMark className="h-6 w-6" />
@@ -458,19 +470,23 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
     );
   }
 
+  if (hydrated && pendingVersion) {
+    return <div className="min-h-screen flex flex-col bg-background">{header}<main id="main-content" className="mx-auto w-full max-w-2xl px-4 py-8"><PendingVersionApproval briefId={briefId} token={token} title={projectTitle} version={pendingVersion} previous={previousVersion} /></main></div>;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {header}
 
       <main
         id="main-content"
-        className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:py-10 space-y-6"
+        className="workspace-page mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:py-10 space-y-6"
       >
         {/* Intro + progress */}
-        <div className="space-y-4">
+        <div className="workspace-hero space-y-4">
           <div className="space-y-1.5">
             <p className="font-mono text-xs uppercase tracking-wider text-accent">
-              Scope confirmation · v1
+              Scope confirmation · v{approvedRecord?.version ?? 1}
             </p>
             <h1 className="font-serif text-3xl tracking-tight text-foreground sm:text-4xl">
               {projectTitle}
@@ -501,7 +517,7 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
               aria-label="Client review progress"
             >
               <div
-                className="h-full rounded-full bg-accent transition-all duration-300"
+                className="h-full rounded-full bg-accent transition-colors duration-300"
                 style={{ width: `${progressStats.percent}%` }}
               />
             </div>
@@ -820,18 +836,11 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
                       type="button"
                       size="sm"
                       variant="outline"
-                      onClick={() => void submitApproval(false)}
+                      onClick={() => void submitApproval()}
                       className="bg-surface text-foreground"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       Retry submission
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => void submitApproval(true)}
-                    >
-                      Save in demo mode
                     </Button>
                   </div>
                 </div>
@@ -841,7 +850,7 @@ export function ClientApprovalFlow({ token }: ClientApprovalFlowProps) {
                 type="button"
                 size="lg"
                 className="w-full min-h-[48px]"
-                onClick={() => void submitApproval(false)}
+                onClick={() => void submitApproval()}
                 disabled={isSubmitting || !hydrated}
               >
                 {isSubmitting ? (

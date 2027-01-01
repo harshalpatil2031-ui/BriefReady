@@ -12,35 +12,37 @@ import {
   MinusCircle,
   PlusCircle,
   Quote,
+  ScrollText,
   Trash2,
 } from "lucide-react";
 import type { BriefVersion, ScopeVersionSnapshot } from "@/lib/contract";
-import { loadLiveSession, mapBriefVersionToSnapshot } from "@/lib/brief-session";
+import { loadLiveSession, saveLiveSession, mapBriefVersionToSnapshot } from "@/lib/brief-session";
 import {
   buildV1Snapshot,
   clearV2Draft,
   createProposedV2,
   formatVersionMarkdown,
   formatVersionWhatsApp,
-  loadActiveBrief,
+  loadStoredBrief,
   loadClientApproval,
   loadReviewPayload,
   loadV2Draft,
   saveV2Draft,
 } from "@/lib/demo-store";
-import { SAMPLE_BAKERY_PREVIEW } from "@/lib/sample-bakery";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { StatusBadge } from "./ui/status-badge";
 import { cn } from "@/lib/utils";
+import { WorkspaceKicker } from "./workspace-kicker";
 
-const INITIAL_V1 = buildV1Snapshot(SAMPLE_BAKERY_PREVIEW, null, null);
+const INITIAL_V1: ScopeVersionSnapshot = {
+  version: 1, status: "approved", createdAt: "", confirmedScope: [], notIncluded: [],
+  openDecisions: [], whoProvidesWhat: [], whatDoneLooksLike: [],
+};
 
 export function SummaryVersionWorkspace() {
-  const [projectTitle, setProjectTitle] = useState(
-    SAMPLE_BAKERY_PREVIEW.projectTitle
-  );
+  const [projectTitle, setProjectTitle] = useState("");
   const [mode, setMode] = useState<"demo" | "live">("demo");
   const [v1, setV1] = useState<ScopeVersionSnapshot>(INITIAL_V1);
   const [v2, setV2] = useState<ScopeVersionSnapshot | null>(null);
@@ -58,6 +60,9 @@ export function SummaryVersionWorkspace() {
   const [activeToken, setActiveToken] = useState<string | null>(null);
   const [liveVersions, setLiveVersions] = useState<BriefVersion[]>([]);
   const [isCreatingV2, setIsCreatingV2] = useState(false);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "empty" | "error">("loading");
+  const [clientLink, setClientLink] = useState<string | null>(null);
+  const [viewRole, setViewRole] = useState<"builder" | "client">("builder");
 
   useEffect(() => {
     let cancelled = false;
@@ -66,10 +71,11 @@ export function SummaryVersionWorkspace() {
       const params = new URLSearchParams(window.location.search);
       const urlId = params.get("id");
       const urlToken = params.get("token");
-      const urlRole = params.get("role") === "client" ? "client" : "builder";
       const stored = loadLiveSession();
+      const urlRole = params.get("role") === "client" || (!urlToken && !stored?.builderToken && stored?.clientToken) ? "client" : "builder";
       const targetId = urlId ?? stored?.briefId;
-      const targetToken = urlToken ?? stored?.builderToken ?? stored?.clientToken;
+      const targetToken = urlToken ?? (targetId === stored?.briefId ? (urlRole === "client" ? stored?.clientToken : stored?.builderToken) : undefined);
+      setViewRole(urlRole);
 
       if (targetId && targetToken) {
         try {
@@ -79,45 +85,62 @@ export function SummaryVersionWorkspace() {
           if (res.ok) {
             const data = await res.json();
             if (cancelled) return;
+            saveLiveSession({
+              briefId: data.id,
+              ...(urlRole === "client" ? { clientToken: targetToken } : { builderToken: targetToken }),
+            });
             setLiveBriefId(data.id);
             setActiveToken(targetToken);
             setProjectTitle(data.projectTitle);
             setMode("live");
+            const clientToken = urlRole === "client" ? targetToken : stored?.briefId === data.id ? stored?.clientToken : undefined;
+            if (clientToken) setClientLink(`/c/${encodeURIComponent(clientToken)}?id=${encodeURIComponent(data.id)}`);
 
             const versions: BriefVersion[] = Array.isArray(data.versions)
               ? data.versions
               : [];
             setLiveVersions(versions);
 
-            const v1Record = versions.find((v) => v.versionNumber === 1);
-            const v2Record = versions.find((v) => v.versionNumber >= 2);
-            if (v1Record) setV1(mapBriefVersionToSnapshot(v1Record));
-            if (v2Record) setV2(mapBriefVersionToSnapshot(v2Record));
+            const v1Record = versions.find((v) => v.versionNumber === 1 && v.status === "approved");
+            const v2Record = versions.find((v) => v.versionNumber === 2);
+            if (!v1Record) { setLoadState("empty"); return; }
+            setV1(mapBriefVersionToSnapshot(v1Record));
+            setV2(v2Record ? mapBriefVersionToSnapshot(v2Record) : null);
+            setSelectedVersion(params.get("version") === "2" && v2Record ? 2 : 1);
+            setLoadState("ready");
             return;
           }
         } catch {
-          // Fall back gracefully to local demo state
+          // Display the requested brief's load failure below.
         }
+        if (!cancelled) setLoadState("error");
+        return;
       }
 
+      if (urlId || urlToken) { setLoadState("error"); return; }
+
       if (cancelled) return;
-      const active = loadActiveBrief();
+      const active = loadStoredBrief();
+      if (!active) { setLoadState("empty"); return; }
+      if (active.mode === "live" || active.builderToken) { setLoadState("error"); return; }
       const review = loadReviewPayload(active.briefId);
       const approval = loadClientApproval(active.briefId);
+      if (!approval || approval.version !== 1) { setLoadState("empty"); return; }
       const snapshotV1 = buildV1Snapshot(active, review, approval);
       setProjectTitle(review?.projectTitle ?? active.projectTitle);
       setMode(active.mode);
       setV1(snapshotV1);
 
-      const savedV2 = loadV2Draft();
-      if (savedV2) {
-        setV2(savedV2);
-      }
+      setV2(loadV2Draft(active.briefId));
+      setLoadState("ready");
     }
 
     void hydrateSummary();
+    const refresh = () => { void hydrateSummary(); };
+    window.addEventListener("focus", refresh);
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", refresh);
     };
   }, []);
 
@@ -263,10 +286,15 @@ export function SummaryVersionWorkspace() {
     }
   }
 
+  if (loadState === "loading") return <p role="status">Loading saved summary…</p>;
+  if (loadState === "error") return <div role="alert" className="space-y-3"><p>Could not load the requested summary. Check the link and try again.</p><Link href="/new" className="text-accent underline">Start a brief</Link></div>;
+  if (loadState === "empty") return <div className="space-y-3"><h1 className="font-serif text-3xl">No approved summary yet</h1><p className="text-muted-foreground">The client needs to approve this brief before a read-only summary is available.</p><Link href="/review" className="text-accent underline">Back to builder review</Link></div>;
+
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="space-y-3">
+      <div className="workspace-hero space-y-3">
+        <WorkspaceKicker icon={ScrollText}>Brief workspace · 04</WorkspaceKicker>
         <Link
           href="/review"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
@@ -494,7 +522,7 @@ export function SummaryVersionWorkspace() {
       </section>
 
       {/* Change request form + side-by-side v1/v2 comparison */}
-      <section aria-labelledby="changes-heading" className="space-y-5">
+      {viewRole === "builder" && <section aria-labelledby="changes-heading" className="space-y-5">
         <div>
           <p className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
             Version changes
@@ -507,7 +535,13 @@ export function SummaryVersionWorkspace() {
           </h2>
         </div>
 
-        <Card>
+        {mode === "live" && v2 ? (
+          <Card><CardContent className="space-y-3 p-5">
+            <p>Version 2 is {v2.status === "approved" ? "approved" : "awaiting client approval"}.</p>
+            {v2.status !== "approved" && clientLink && <Link href={clientLink} className="text-accent underline">Open client approval for v2</Link>}
+            {v2.status !== "approved" && !clientLink && <p className="text-sm text-muted-foreground">Open the original client link to approve this change.</p>}
+          </CardContent></Card>
+        ) : <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base">New change request</CardTitle>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -567,7 +601,7 @@ export function SummaryVersionWorkspace() {
                       ? "Update v2 draft diff"
                       : "Create v2 draft"}
                 </Button>
-                {v2 && (
+                {v2 && mode === "demo" && (
                   <Button
                     type="button"
                     variant="ghost"
@@ -582,7 +616,7 @@ export function SummaryVersionWorkspace() {
               </div>
             </form>
           </CardContent>
-        </Card>
+        </Card>}
 
         {/* Side-by-side v1 / v2 diff (stacks on mobile) */}
         {v2 && diff && (
@@ -683,7 +717,7 @@ export function SummaryVersionWorkspace() {
                   </div>
                 )}
 
-                {v2.status !== "approved" && (
+                {v2.status !== "approved" && mode === "demo" && (
                   <Button
                     type="button"
                     size="sm"
@@ -698,7 +732,7 @@ export function SummaryVersionWorkspace() {
             </Card>
           </div>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

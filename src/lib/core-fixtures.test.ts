@@ -174,9 +174,9 @@ describe("core checks across all 10 request fixtures", () => {
       forceDemo: true,
     });
     const ids = result.questions.map((q) => q.id);
-    expect(ids).toEqual(
-      expect.arrayContaining(["shared-content", "shared-domain", "shared-delivery", "shared-payment"])
-    );
+    expect(ids).toEqual(expect.arrayContaining(["shared-content", "shared-domain"]));
+    expect(ids).not.toContain("shared-payment");
+    expect(ids).not.toContain("shared-delivery");
     expect(result.plans).toHaveLength(3);
   });
 
