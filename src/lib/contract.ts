@@ -231,3 +231,88 @@ export const CreateBriefResponseSchema = z.object({
   latencyMs: z.number().nonnegative().optional(),
 });
 export type CreateBriefResponse = z.infer<typeof CreateBriefResponseSchema>;
+
+/**
+ * Shared contract for Issue 4 (Builder Review) -> Issue 7/8 (Share & Persistence).
+ */
+export const SharedAssumptionSchema = z.object({
+  id: z.string(),
+  topic: z.string(),
+  detail: z.string(),
+  acknowledged: z.boolean().default(true),
+});
+export type SharedAssumption = z.infer<typeof SharedAssumptionSchema>;
+
+export const BuilderReviewPayloadSchema = z.object({
+  briefId: z.string(),
+  projectTitle: z.string(),
+  mode: z.enum(["live", "demo"]),
+  selectedPlanId: z.string().optional(),
+  questions: z.array(ReviewQuestionSchema).max(7),
+  sharedAssumptions: z.array(SharedAssumptionSchema),
+  excludedInV1: z.array(z.string()),
+  reviewedAt: z.string(),
+});
+export type BuilderReviewPayload = z.infer<typeof BuilderReviewPayloadSchema>;
+
+/**
+ * Shared contract for Issue 7 (Client Answer & Approval) -> Issue 8 (Persistence) & Issue 10 (Summary).
+ */
+export const ClientAnswerSchema = z.object({
+  questionId: z.string(),
+  selectedOptionId: z.string().optional(),
+  decideLater: z.boolean().default(false),
+  meaningCheckFlagged: z.boolean().default(false),
+  meaningCheckNote: z.string().max(600).optional(),
+});
+export type ClientAnswer = z.infer<typeof ClientAnswerSchema>;
+
+export const ClientApprovalPayloadSchema = z.object({
+  token: z.string(),
+  briefId: z.string(),
+  projectTitle: z.string(),
+  mode: z.enum(["live", "demo"]),
+  version: z.number().int().min(1).default(1),
+  clientName: z
+    .string()
+    .trim()
+    .min(2, "Please enter your name to record approval.")
+    .max(100, "Please keep your name under 100 characters."),
+  approvalConfirmed: z.literal(true, {
+    errorMap: () => ({
+      message: "Please confirm you want to record this shared scope.",
+    }),
+  }),
+  answers: z.array(ClientAnswerSchema),
+  approvedAt: z.string(),
+});
+export type ClientApprovalPayload = z.infer<typeof ClientApprovalPayloadSchema>;
+
+/**
+ * Shared contract for Issue 10 (Summary & Version Comparison) -> Issue 11 (Changes & Exports).
+ */
+export const ScopeVersionItemSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  quote: z.string().optional(),
+  owner: z.string().optional(),
+});
+export type ScopeVersionItem = z.infer<typeof ScopeVersionItemSchema>;
+
+export const ScopeVersionSnapshotSchema = z.object({
+  version: z.number().int().min(1),
+  status: z.enum(["approved", "pending_change"]),
+  createdAt: z.string(),
+  approvedBy: z.string().optional(),
+  changeSummary: z.string().optional(),
+  effortNote: z.string().optional(),
+  confirmedScope: z.array(ScopeVersionItemSchema),
+  notIncluded: z.array(z.string()),
+  openDecisions: z.array(z.string()),
+  whoProvidesWhat: z.array(ScopeVersionItemSchema),
+  whatDoneLooksLike: z.array(z.string()),
+});
+export type ScopeVersionSnapshot = z.infer<typeof ScopeVersionSnapshotSchema>;
+
+
+

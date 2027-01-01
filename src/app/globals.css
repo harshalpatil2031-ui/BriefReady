@@ -12,6 +12,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
+  --color-cyan: var(--cyan);
   --color-ring: var(--ring);
 
   --color-confirmed-bg: var(--confirmed-bg);
@@ -35,37 +36,41 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
+/* Liquid Obsidian Glass Design System — original synthesis for BriefReady */
 :root {
-  --background: #faf9f6;
-  --foreground: #141619;
-  --surface: #ffffff;
-  --surface-muted: #f3f1ec;
-  --border: #e6e2da;
-  --border-strong: #d3cec3;
-  --muted-foreground: #586069;
+  color-scheme: dark;
+  --background: #05060b;
+  --foreground: #f4f6fb;
+  --surface: rgba(16, 19, 30, 0.58);
+  --surface-muted: rgba(24, 28, 44, 0.68);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --muted-foreground: #9ba3bc;
 
-  --accent: #1a5c45;
-  --accent-hover: #144936;
-  --accent-soft: #eaf4ef;
+  /* Signature luminous indigo-violet + refractive cyan + emerald receipt hint */
+  --accent: #8b7cff;
+  --accent-hover: #7c6bff;
+  --accent-soft: rgba(139, 124, 255, 0.14);
   --accent-foreground: #ffffff;
-  --ring: #1a5c45;
+  --cyan: #38bdf8;
+  --ring: #8b7cff;
 
-  /* Evidence status palette — paired with icons & text labels, never color alone */
-  --confirmed-bg: #ecfdf3;
-  --confirmed-border: #a6f4c5;
-  --confirmed-text: #115e3b;
+  /* Semantic dark-mode evidence status palette (icon + text + subtle glow) */
+  --confirmed-bg: rgba(16, 185, 129, 0.12);
+  --confirmed-border: rgba(52, 211, 153, 0.34);
+  --confirmed-text: #4ade80;
 
-  --unclear-bg: #fffbeb;
-  --unclear-border: #f7d97a;
-  --unclear-text: #8a4b00;
+  --unclear-bg: rgba(245, 158, 11, 0.12);
+  --unclear-border: rgba(251, 191, 36, 0.34);
+  --unclear-text: #fbbf24;
 
-  --missing-bg: #fef3f2;
-  --missing-border: #fecdca;
-  --missing-text: #a12016;
+  --missing-bg: rgba(244, 63, 94, 0.12);
+  --missing-border: rgba(251, 113, 133, 0.36);
+  --missing-text: #fb7185;
 
-  --assumption-bg: #f2f4f7;
-  --assumption-border: #d0d5dd;
-  --assumption-text: #344054;
+  --assumption-bg: rgba(148, 163, 184, 0.11);
+  --assumption-border: rgba(148, 163, 184, 0.28);
+  --assumption-text: #cbd5e1;
 }
 
 @layer base {
@@ -84,10 +89,204 @@
     overflow-x: hidden;
   }
 
+  /* Global animated glass input/textarea baseline so every form across every route feels alive */
+  input[type="text"],
+  input[type="email"],
+  input[type="url"],
+  input[type="search"],
+  textarea {
+    background-color: rgba(12, 15, 25, 0.62);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition:
+      border-color 0.22s ease,
+      background-color 0.22s ease,
+      box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  input[type="text"]:hover:not(:disabled),
+  input[type="email"]:hover:not(:disabled),
+  input[type="url"]:hover:not(:disabled),
+  input[type="search"]:hover:not(:disabled),
+  textarea:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.26);
+    background-color: rgba(16, 20, 34, 0.72);
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  input[type="url"]:focus,
+  input[type="search"]:focus,
+  textarea:focus {
+    outline: none;
+    border-color: rgba(139, 124, 255, 0.75);
+    background-color: rgba(15, 18, 32, 0.88);
+    box-shadow:
+      0 0 0 3px rgba(139, 124, 255, 0.18),
+      0 0 28px -8px rgba(56, 189, 248, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+
   *:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+
+  input[type="text"]:focus-visible,
+  input[type="email"]:focus-visible,
+  input[type="url"]:focus-visible,
+  input[type="search"]:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
+}
+
+/* ==============================
+   Frosted & Liquid Glass Surfaces
+   ============================== */
+
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(16, 19, 32, 0.56) 45%,
+    rgba(11, 13, 22, 0.72) 100%
+  );
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 20px 60px -24px rgba(0, 0, 0, 0.75);
+}
+
+.glass-dock {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 28, 44, 0.72) 0%,
+    rgba(13, 16, 26, 0.78) 100%
+  );
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 40px -16px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(139, 124, 255, 0.06);
+}
+
+/* Cursor-reactive specular spotlight card */
+.glass-spotlight {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 0%;
+  --spot-opacity: 0;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.32s ease;
+}
+
+.glass-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--spot-opacity);
+  transition: opacity 0.32s ease;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(139, 124, 255, 0.17),
+    rgba(56, 189, 248, 0.06) 40%,
+    transparent 70%
+  );
+}
+
+.glass-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: var(--spot-opacity);
+  transition: opacity 0.32s ease;
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    rgba(167, 155, 255, 0.55),
+    rgba(56, 189, 248, 0.25) 45%,
+    transparent 75%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.glass-spotlight:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 55px -24px rgba(0, 0, 0, 0.85),
+    0 0 36px -18px rgba(139, 124, 255, 0.45);
+}
+
+/* Shimmering glass-sheen CTA button */
+.btn-luminous {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(
+    135deg,
+    #8b7cff 0%,
+    #6d5ef5 52%,
+    #38bdf8 118%
+  );
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 8px 28px -8px rgba(139, 124, 255, 0.65);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.btn-luminous::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-115%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-luminous:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 12px 34px -8px rgba(139, 124, 255, 0.8),
+    0 0 22px -6px rgba(56, 189, 248, 0.5);
+}
+
+.btn-luminous:hover::after {
+  transform: translateX(115%) skewX(-18deg);
+}
+
+.btn-luminous:active {
+  transform: translateY(0) scale(0.985);
 }
 
 /* Subtle receipt perforation divider */
@@ -102,49 +301,272 @@
   background-repeat: repeat-x;
 }
 
-/* Subtle grid texture for hero canvas */
+/* Blueprint perspective hairline grid */
 .paper-grid {
   background-image:
-    linear-gradient(to right, rgba(20, 22, 25, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20, 22, 25, 0.03) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(to right, rgba(165, 180, 252, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 180, 252, 0.065) 1px, transparent 1px);
+  background-size: 46px 46px;
 }
 
-/* Subtle entrance motion that honors reduced-motion preferences */
+/* Animated gradient text */
+.text-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #b5abff 0%,
+    #38bdf8 38%,
+    #6ee7b7 62%,
+    #b5abff 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-flow 8s linear infinite;
+}
+
+/* ==============================
+   Keyframes & Motion System
+   ============================== */
+
+@keyframes text-flow {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 240% center;
+  }
+}
+
+@keyframes orb-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(55px, 30px, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-35px, 55px, 0) scale(0.94);
+  }
+}
+
+@keyframes orb-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(-60px, 40px, 0) scale(1.1);
+  }
+  66% {
+    transform: translate3d(40px, -25px, 0) scale(0.92);
+  }
+}
+
+@keyframes orb-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(35px, -45px, 0) scale(1.12);
+  }
+}
+
+@keyframes data-pulse {
+  0% {
+    left: -18%;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(16px) scale(0.985);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes panel-swap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(3px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
   }
 }
 
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.orb-a {
+  animation: orb-drift-a 18s ease-in-out infinite;
+}
+
+.orb-b {
+  animation: orb-drift-b 22s ease-in-out infinite;
+}
+
+.orb-c {
+  animation: orb-drift-c 26s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float-slow 5.5s ease-in-out infinite;
+}
+
 .animate-rise {
-  animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-rise-delay-1 {
-  animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  animation: rise-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 
 .animate-rise-delay-2 {
-  animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+  animation: rise-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
+.animate-panel-swap {
+  animation: panel-swap 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-nav-drop {
+  animation: nav-drop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Flowing light pulse along horizontal pipeline rail */
+.pipeline-track {
+  position: relative;
+  overflow: hidden;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(139, 124, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  border-radius: 999px;
+}
+
+.pipeline-track::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  height: 4px;
+  width: 28%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #8b7cff,
+    #38bdf8,
+    transparent
+  );
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+  animation: data-pulse 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.pipeline-track-delay::after {
+  animation-delay: 1.3s;
+}
+
+/* Scroll-triggered reveal wrapper */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  filter: blur(3px);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Hide native arrow on desktop only when custom glittery cursor is active */
+@media (pointer: fine) {
+  html.has-glitter-cursor,
+  html.has-glitter-cursor a,
+  html.has-glitter-cursor button,
+  html.has-glitter-cursor label,
+  html.has-glitter-cursor [role="tab"],
+  html.has-glitter-cursor [role="radio"] {
+    cursor: none;
+  }
+}
+
+/* Respect reduced-motion preferences everywhere */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
+  .orb-a,
+  .orb-b,
+  .orb-c,
+  .animate-float,
   .animate-rise,
   .animate-rise-delay-1,
-  .animate-rise-delay-2 {
-    animation: none;
-    opacity: 1;
-    transform: none;
+  .animate-rise-delay-2,
+  .animate-panel-swap,
+  .animate-nav-drop,
+  .text-shimmer,
+  .pipeline-track::after {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
   }
 
   *,
