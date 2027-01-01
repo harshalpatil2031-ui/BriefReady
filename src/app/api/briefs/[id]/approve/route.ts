@@ -25,7 +25,13 @@ export async function POST(request: NextRequest, { params }: Context) {
     }).map((item) => item.prompt);
     const responsibilities = brief.evidence.filter((item) => /content|domain|photo|logo|copy/i.test(item.topic)).map((item) => item.summary);
     const snapshot: ScopeSections = { confirmedScope, notIncluded: [...new Set(notIncluded)], openDecisions, responsibilities, doneLooksLike: confirmedScope.map((item) => `Verify: ${item}`) };
-    const version = existing ? approveVersion({ ...existing, snapshot, questions: brief.questions }, parsed.data.typedName) : approveVersion({ id: randomUUID(), briefId: id, versionNumber: 1, status: "draft", snapshot, questions: brief.questions, createdAt: new Date().toISOString() }, parsed.data.typedName);
+    // A pending version already contains the builder's requested changes and diff.
+    // Approval must lock that exact snapshot instead of rebuilding it from v1 data.
+    const version = existing?.status === "pending"
+      ? approveVersion(existing, parsed.data.typedName)
+      : existing
+        ? approveVersion({ ...existing, snapshot, questions: brief.questions }, parsed.data.typedName)
+        : approveVersion({ id: randomUUID(), briefId: id, versionNumber: 1, status: "draft", snapshot, questions: brief.questions, createdAt: new Date().toISOString() }, parsed.data.typedName);
     if (existing) { await replaceVersion(brief, version); brief.versions[brief.versions.length - 1] = version; } else await insertVersion(brief, version);
     return NextResponse.json({ approved: true, version });
   } catch (error) { return errorResponse(error, isConfigurationError(error) ? 503 : 500); }

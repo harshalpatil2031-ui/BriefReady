@@ -33,6 +33,16 @@ export function cleanMessages(rawText: string, inputMode: "chat" | "paragraph"):
     return [{ id: "m1", speaker: "Client", role: "client", text: lines.join(" ") }];
   }
 
+  const unlabeledSpeakers = new Set<string>();
+  for (const line of lines) {
+    const match = line.match(/^(?:\[([^\]]+)\]\s*)?([^:]{1,80}):\s*(.*)$/);
+    if (!match) continue;
+    const rawSpeaker = match[2].trim();
+    const hasRoleTag = /\((?:client|builder)\)/i.test(rawSpeaker);
+    const plainRole = rawSpeaker.match(/^(client|customer|builder|developer)$/i)?.[1];
+    if (!hasRoleTag && !plainRole) unlabeledSpeakers.add(rawSpeaker);
+  }
+
   const messages: ChatMessage[] = [];
   for (const line of lines) {
     const match = line.match(/^(?:\[([^\]]+)\]\s*)?([^:]{1,80}):\s*(.*)$/);
@@ -45,7 +55,14 @@ export function cleanMessages(rawText: string, inputMode: "chat" | "paragraph"):
     const [, stamp, rawSpeaker, text] = match;
     const speaker = rawSpeaker.trim().replace(/\s*\((?:client|builder)\)\s*$/i, "").trim();
     const roleTag = rawSpeaker.match(/\((client|builder)\)/i)?.[1]?.toLowerCase();
-    const role = roleTag === "client" ? "client" : roleTag === "builder" ? "builder" : "unknown";
+    const plainRole = rawSpeaker.trim().match(/^(client|customer|builder|developer)$/i)?.[1]?.toLowerCase();
+    const role = roleTag === "client" || plainRole === "client" || plainRole === "customer"
+      ? "client"
+      : roleTag === "builder" || plainRole === "builder" || plainRole === "developer"
+        ? "builder"
+        : unlabeledSpeakers.size === 1 && unlabeledSpeakers.has(rawSpeaker.trim())
+          ? "client"
+          : "unknown";
     const msg: ChatMessage = { id: `m${messages.length + 1}`, speaker, role, text: text.trim() };
     if (stamp) {
       msg.originalTimestamp = stamp;
@@ -106,6 +123,10 @@ export function rankQuestions(questions: ReviewQuestion[], limit = 7): ReviewQue
   return [...questions].sort((a, b) => score(b) - score(a) || a.rank - b.rank).slice(0, limit).map((question, index) => ({ ...question, rank: index + 1 }));
 }
 
+export function getGeminiModelId() {
+  return process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+}
+
 function deterministicResult(messages: ChatMessage[]) {
   const clientText = messages.filter((m) => m.role === "client").map((m) => m.text).join(" ");
   const candidates = messages.filter((m) => m.role === "client");
@@ -153,7 +174,7 @@ export async function analyzeRequest(input: { rawText: string; inputMode: "chat"
     const text = messages.map((m) => `${m.speaker} (${m.role}): ${m.text}`).join("\n");
     try {
       const results = await Promise.all([0, 1, 2].map((index) => generateObject({
-        model: google("gemini-3.5-flash-lite"), schema: ModelResultSchema,
+        model: google(getGeminiModelId()), schema: ModelResultSchema,
         prompt: `You are independent builder ${index + 1}. Propose one plausible project scope with a different level of effort. Never invent client statements. Mark unverified claims unclear. Return at most 7 clarification questions.\n\nClient request:\n${text}`,
         maxOutputTokens: 1400,
       })));
@@ -162,12 +183,14 @@ export async function analyzeRequest(input: { rawText: string; inputMode: "chat"
       const plans = results.map((r, i) => ({ id: `plan-${String.fromCharCode(97 + i)}`, ...r.object.plan }));
       const ranked = results.flatMap((r) => r.object.questions).map((q, i) => ({
         ...q, score: (q.options.some((o) => o.effortLabel === "adds_time_cost") ? 3 : 0) + (q.relatedQuote ? 1 : 0) + (q.prompt.match(/payment|delivery|content|domain|deadline|order/i) ? 2 : 0), index: i,
-      })).sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 7);
-      const questions: ReviewQuestion[] = ranked.slice(0, 3).map((q, i) => ({ id: `question-${i + 1}`, prompt: q.prompt, whyItMatters: q.whyItMatters, relatedQuote: q.relatedQuote, rank: i + 1, options: q.options.map((o, j) => ({ id: `question-${i + 1}-option-${j + 1}`, ...o, preselected: o.preselected ?? false })) }));
-      const shared = deterministicResult(messages).questions.filter((q) => q.id.startsWith("shared-") && !questions.some((candidate) => candidate.prompt === q.prompt));
+      })).sort((a, b) => b.score - a.score || a.index - b.index);
+      const shared = deterministicResult(messages).questions.filter((q) => q.id.startsWith("shared-"));
+      const modelQuestionLimit = Math.max(0, 7 - shared.length);
+      const questions: ReviewQuestion[] = ranked.slice(0, modelQuestionLimit).map((q, i) => ({ id: `question-${i + 1}`, prompt: q.prompt, whyItMatters: q.whyItMatters, relatedQuote: q.relatedQuote, rank: i + 1, options: q.options.map((o, j) => ({ id: `question-${i + 1}-option-${j + 1}`, ...o, preselected: o.preselected ?? false })) }));
       candidates = { plans, evidence: checked, questions: rankQuestions([...questions, ...shared]) };
       mode = "live";
-    } catch {
+    } catch (error) {
+      console.error("[BriefReady] Gemini analysis failed; using demo mode.", error instanceof Error ? error.message : error);
       mode = "demo";
     }
   }

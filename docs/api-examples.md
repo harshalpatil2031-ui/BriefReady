@@ -18,6 +18,8 @@ All routes are Next.js server routes. Use the tokens returned on creation as cap
 
 Returns the `CreateBriefResponseSchema` payload plus `builderToken`, `clientToken`, and `latencyMs`. `mode` is `live` when Gemini is configured and successful; otherwise it is explicitly `demo`.
 
+Demo analysis does not require a Gemini key, but this route still saves the brief in Supabase. If Supabase is not configured, the route returns `503`; use the browser-only sample preview for a no-database walkthrough.
+
 ## Read, review, and share
 
 - `GET /api/briefs/:id?role=builder&token=...` returns the private builder record.

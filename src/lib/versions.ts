@@ -39,6 +39,10 @@ export function approveVersion(version: BriefVersion, typedName: string, now = n
   return { ...version, status: "approved", approvedAt: now, approvedBy: typedName.trim() };
 }
 
+export function canAnswerLatestVersion(versions: BriefVersion[]) {
+  return versions.at(-1)?.status !== "approved";
+}
+
 function section(title: string, lines: string[]) {
   return "## " + title + "\n" + (lines.length ? lines.map((line) => "- " + line).join("\n") : "- None recorded");
 }

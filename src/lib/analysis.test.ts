@@ -18,6 +18,11 @@ describe("chat cleaning and evidence checks", () => {
     expect(cleanMessages("Build a page.\nAdd a menu.", "paragraph")[0].text).toBe("Build a page. Add a menu.");
   });
 
+  it("treats a single untagged speaker as the client but leaves multiple untagged speakers unknown", () => {
+    expect(cleanMessages("Ananya: We need pickup.", "chat")[0].role).toBe("client");
+    expect(cleanMessages("Ananya: We need pickup.\nRohan: I can add delivery.", "chat").map((message) => message.role)).toEqual(["unknown", "unknown"]);
+  });
+
   it("confirms only a matching explicit client quote", () => {
     const candidate: EvidenceItem = { id: "e", topic: "Pickup", summary: "Requested", status: "confirmed", exactQuote: "Oh we definitely need pickup orders from our Pune shop." };
     const [verified] = verifyEvidence([candidate], messages);

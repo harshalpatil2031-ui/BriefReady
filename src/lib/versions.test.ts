@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approveVersion, createChangeDraft, renderVersionExport } from "./versions";
+import { approveVersion, canAnswerLatestVersion, createChangeDraft, renderVersionExport } from "./versions";
 import type { BriefVersion } from "./contract";
 
 const v1: BriefVersion = {
@@ -24,6 +24,21 @@ describe("saved scope versions", () => {
     expect(v1.status).toBe("approved");
     expect(approved.status).toBe("approved");
     expect(() => approveVersion(approved, "Ananya")).toThrow("Approved versions are immutable");
+  });
+
+  it("keeps the pending v2 snapshot when approving it", () => {
+    const draft = createChangeDraft({ briefId: "brief-1", versionId: "v2", nextVersionNumber: 2, previous: v1, requestedChanges: ["Online payment checkout"], removeItems: ["pickup ordering"], timeCostNote: "Payment setup" }).version;
+    const approved = approveVersion(draft, "Ananya", "2027-01-02T00:00:00.000Z");
+    expect(approved.snapshot).toEqual(draft.snapshot);
+    expect(approved.snapshot.confirmedScope).toEqual(["Online payment checkout"]);
+    expect(approved.snapshot.notIncluded).toContain("Bakery menu and pickup ordering");
+    expect(approved.diffNote).toBe(draft.diffNote);
+  });
+
+  it("allows answers on a pending v2 after v1 was approved", () => {
+    const draft = createChangeDraft({ briefId: "brief-1", versionId: "v2", nextVersionNumber: 2, previous: v1, requestedChanges: ["Online payment checkout"] }).version;
+    expect(canAnswerLatestVersion([v1, draft])).toBe(true);
+    expect(canAnswerLatestVersion([v1, approveVersion(draft, "Ananya")])).toBe(false);
   });
 
   it("returns additions and removals without editing the prior snapshot", () => {
