@@ -7,7 +7,7 @@ import { BrandMark } from "./brand-mark";
 import { buttonVariants } from "./ui/button";
 import { cn } from "@/lib/utils";
 
-type ActivePath = "/" | "/new" | "/review" | "/summary" | "/history";
+type ActivePath = "/" | "/how-it-works" | "/new" | "/review" | "/summary" | "/history";
 
 interface SiteHeaderProps {
   activePath?: ActivePath;
@@ -15,7 +15,7 @@ interface SiteHeaderProps {
 
 const NAV_LINKS: { href: string; label: string; match?: ActivePath }[] = [
   { href: "/#journey", label: "Preview" },
-  { href: "/#how-it-works", label: "How it works" },
+  { href: "/how-it-works", label: "How it works", match: "/how-it-works" },
   { href: "/review", label: "Review", match: "/review" },
   { href: "/summary", label: "Summary", match: "/summary" },
   { href: "/history", label: "History", match: "/history" },
